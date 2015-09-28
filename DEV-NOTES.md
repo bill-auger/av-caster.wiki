@@ -1,4 +1,4 @@
-DONE:
+###DONE:
 \#10 - config GUI feature
   * design GUI (mostly done)
 \#12 - video preview feature
@@ -13,19 +13,20 @@ DONE:
   * load config from JUCE binary storage or default XML
   * store config to JUCE binary storage
   * populate config comboboxes
-  * connected GUI to config value holders
   * fully generalized GstreamerVideo class
-
-CURRENT:
-
-TODO:
-\#11 persistence feature
+  * connected GUI to config value holders
   * connect config value holders to GUI
+  * add missing model members
 \#10 - config GUI feature
-  * add missing controls
+  * add missing GUI controls
+
+###CURRENT:
+
+###TODO:
+\#10 - config GUI feature
   * sanity checks/validations
   * test for device/screen existence
 
-// some usefulk links
+###some usefulk links
 https://packages.qa.debian.org/g/gstreamermm-1.0.html
 http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gst-plugins-base-libs/html/gst-plugins-base-libs-gstvideooverlay.html
