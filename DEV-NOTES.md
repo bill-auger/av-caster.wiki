@@ -35,10 +35,25 @@ misc
   * factored pipeline configuration into seperate methods per bin
   * preliminary codes for compositing and network output
   * de-parented camera and audio devices from main config tree
+\#17 - implement stream muxing feature  
+  * implemented stream muxing of test video and audio  
+\#13 - implement network stream feature  
+  * implemented hard-coded network stream of mux  
+misc
+  * removed AvCaster::VideoConvert
+  * added AvCaster::MixerBin
+  * removed AvCaster::ScreencapSource , AvCaster::CameraSource ,
+            AvCaster::AudioSource , AvCaster::TextSource
+  * factored alerts display out of timer as AvCaster::DisplayAlert()
+  * added GST namespace 
+  * sanitize stored combobox selections
+  * moved Config->node2Array() to AvCasterConfig->nodeValues()
+  * added public AvCaster::DevicesNames() for AvCasterConfig->nodeValues()
+  * added AvCasterConfig->sanitizeIntProperty() and
+          AvCasterConfig->sanitizeComboProperty() helpers
 
 
 ###CURRENT:
-\#17 - implement stream muxing feature  
 
 
 ###TODO:
@@ -46,6 +61,7 @@ misc
   * sanity checks/validations  
   * test for device/screen existence  
   * add TaceAvCaster.h to jucer (after upgrade)
+  * rename bitrateCombo to videoBitrateCombo (after upgrade)
 
 ###some usefulk links  
 https://packages.qa.debian.org/g/gstreamermm-1.0.html  
@@ -53,3 +69,6 @@ http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gst-plugins-base-libs/h
 
 NOTES:
   currently locked at 3.1.1 because of scaled resolutions bug
+
+
+v4l2bufferpool libv4l2 converter detected, disabling CREATE_BUFS
