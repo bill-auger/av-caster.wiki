@@ -51,7 +51,13 @@ misc
   * added public AvCaster::DevicesNames() for AvCasterConfig->nodeValues()
   * added AvCasterConfig->sanitizeIntProperty() and
           AvCasterConfig->sanitizeComboProperty() helpers
-
+  * added AvCaster:: AvCaster::MakeElement() , AvCaster::MakeCaps() , AvCaster::AddElement()
+          AvCaster::LinkElements() , AvCaster::AddGhostPad() helpers
+  * renamed OutputSink to MixerSink and moved into MixerBin
+  * renamed AvCaster::MixerBin to AvCaster::CompositorBin
+  * renamed AvCaster::MixerSink to AvCaster::CompositorSink
+  * renamed AvCaster::AddGhostPad() to AvCaster::MakeStaticGhostPad()
+  * added AvCaster::MakeRequestGhostPad()
 
 ###CURRENT:
 
