@@ -1,64 +1,3 @@
-###DONE:
-\#10 - config GUI feature  
-  * design GUI (mostly done)  
-\#12 - video preview feature  
-  * implement JUCE GstreamerVideo class prototype  
-  * initial gstreamer implementation  
-  * caotures screen and webcam and outputs to GstreamerVideo preview windows  
-  * removed unneeded JUCE modules  
-  * downgraded JUCE to v3.1.1  
-\#11 persistence feature  
-  * added model class (not connected to GUI)  
-  * created default XML config  
-  * load config from JUCE binary storage or default XML  
-  * store config to JUCE binary storage  
-  * populate config comboboxes  
-  * fully generalized GstreamerVideo class  
-  * connected GUI to config value holders  
-  * connect config value holders to GUI  
-  * add missing model members  
-\#10 - config GUI feature  
-  * add missing GUI controls  
-\#11 persistence feature  
-  * added cameraDevices list to storage and populated combobox  
-  * added audioDevices list to storage and populated combobox (device detection nyi)  
-\#10 - config GUI feature  
-  * add start/stop buttons
-\#12 - video preview feature  
-  * refactored model and controller classes  
-  * moved GstreamerVideo window handle attachment back into GstreamerVideo class
-\#16 - audio capture feature  
-  * implement audio capture to null sink  
-\#15 - text overlay feature  
-  * implement text redering from flat file to null sink  
-misc
-  * factored pipeline configuration into seperate methods per bin
-  * preliminary codes for compositing and network output
-  * de-parented camera and audio devices from main config tree
-\#17 - implement stream muxing feature  
-  * implemented stream muxing of test video and audio  
-\#13 - implement network stream feature  
-  * implemented hard-coded network stream of mux  
-misc
-  * removed AvCaster::VideoConvert
-  * added AvCaster::MixerBin
-  * removed AvCaster::ScreencapSource , AvCaster::CameraSource ,
-            AvCaster::AudioSource , AvCaster::TextSource
-  * factored alerts display out of timer as AvCaster::DisplayAlert()
-  * added GST namespace 
-  * sanitize stored combobox selections
-  * moved Config->node2Array() to AvCasterConfig->nodeValues()
-  * added public AvCaster::DevicesNames() for AvCasterConfig->nodeValues()
-  * added AvCasterConfig->sanitizeIntProperty() and
-          AvCasterConfig->sanitizeComboProperty() helpers
-  * added AvCaster:: AvCaster::MakeElement() , AvCaster::MakeCaps() , AvCaster::AddElement()
-          AvCaster::LinkElements() , AvCaster::AddGhostPad() helpers
-  * renamed OutputSink to MixerSink and moved into MixerBin
-  * renamed AvCaster::MixerBin to AvCaster::CompositorBin
-  * renamed AvCaster::MixerSink to AvCaster::CompositorSink
-  * renamed AvCaster::AddGhostPad() to AvCaster::MakeStaticGhostPad()
-  * added AvCaster::MakeRequestGhostPad()
-
 ###CURRENT:
 
 
@@ -68,13 +7,130 @@ misc
   * test for device/screen existence  
   * add TaceAvCaster.h to jucer (after upgrade)
   * rename bitrateCombo to videoBitrateCombo (after upgrade)
+  * $(if $(filter-out x86_64 , $(shell uname -m)) , -malign-double , -fPIC) (after upgrade)
 
 ###some usefulk links  
 https://packages.qa.debian.org/g/gstreamermm-1.0.html  
 http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gst-plugins-base-libs/html/gst-plugins-base-libs-gstvideooverlay.html  
 
-NOTES:
-  currently locked at 3.1.1 because of scaled resolutions bug
-
-
+###WARNINGS:
 v4l2bufferpool libv4l2 converter detected, disabling CREATE_BUFS
+
+###NOTES:
+currently locked at 3.1.1 because of scaled resolutions bug
+
+screen+camera+audio->comp+tees->fake fake->enc->mux->output
+gstreamer HEAD behaviour
+#  define CONFIGURE_SCREENCAP_CHAIN     1
+#  define CONFIGURE_CAMERA_CHAIN        1
+#  define CONFIGURE_AUDIO_CHAIN         1
+#  define CONFIGURE_TEXT_CHAIN          0
+#  define CONFIGURE_COMPOSITING_CHAIN   1
+#  define CONFIGURE_MUX_CHAIN           1
+#  define CONFIGURE_OUTPUT_CHAIN        1
+#  define CONFIGURE_TEES                0|1
+#  define FAUX_SCREEN_SRC               0
+#  define FAUX_CAMERA_SRC               0
+#  define FAUX_AUDIO_SRC                0
+#  define FAKE_MUX_ENCODER_SRC_AND_SINK 1
+
+screen+camera+audio->comp->enc->mux->output
+master HEAD behaviour
+#  define CONFIGURE_SCREENCAP_CHAIN     1
+#  define CONFIGURE_CAMERA_CHAIN        1
+#  define CONFIGURE_AUDIO_CHAIN         1
+#  define CONFIGURE_TEXT_CHAIN          0
+#  define CONFIGURE_COMPOSITING_CHAIN   1
+#  define CONFIGURE_MUX_CHAIN           1
+#  define CONFIGURE_OUTPUT_CHAIN        1
+#  define CONFIGURE_TEES                0
+#  define FAUX_SCREEN_SRC               0
+#  define FAUX_CAMERA_SRC               0
+#  define FAUX_AUDIO_SRC                0
+#  define FAKE_MUX_ENCODER_SRC_AND_SINK 0
+
+screen+camera+comp+tees
+#  define CONFIGURE_SCREENCAP_CHAIN     1
+#  define CONFIGURE_CAMERA_CHAIN        1
+#  define CONFIGURE_AUDIO_CHAIN         0
+#  define CONFIGURE_TEXT_CHAIN          0
+#  define CONFIGURE_COMPOSITING_CHAIN   1
+#  define CONFIGURE_MUX_CHAIN           n/a
+#  define CONFIGURE_OUTPUT_CHAIN        n/a
+#  define CONFIGURE_TEES                0|1
+#  define FAUX_SCREEN_SRC               0
+#  define FAUX_CAMERA_SRC               0
+#  define FAUX_AUDIO_SRC                0
+#  define FAKE_MUX_ENCODER_SRC_AND_SINK n/a
+
+screen+audio->enc->mux->output
+#  define CONFIGURE_SCREENCAP_CHAIN     1
+#  define CONFIGURE_CAMERA_CHAIN        0
+#  define CONFIGURE_AUDIO_CHAIN         1
+#  define CONFIGURE_TEXT_CHAIN          0
+#  define CONFIGURE_COMPOSITING_CHAIN   n/a
+#  define CONFIGURE_MUX_CHAIN           1
+#  define CONFIGURE_OUTPUT_CHAIN        1
+#  define CONFIGURE_TEES                n/a
+#  define FAUX_SCREEN_SRC               0
+#  define FAUX_CAMERA_SRC               0
+#  define FAUX_AUDIO_SRC                0
+#  define FAKE_MUX_ENCODER_SRC_AND_SINK 0|1
+
+camera+audio->enc->mux->output
+#  define CONFIGURE_SCREENCAP_CHAIN     0
+#  define CONFIGURE_CAMERA_CHAIN        1
+#  define CONFIGURE_AUDIO_CHAIN         1
+#  define CONFIGURE_TEXT_CHAIN          0
+#  define CONFIGURE_COMPOSITING_CHAIN   n/a
+#  define CONFIGURE_MUX_CHAIN           1
+#  define CONFIGURE_OUTPUT_CHAIN        1
+#  define CONFIGURE_TEES                n/a
+#  define FAUX_SCREEN_SRC               0
+#  define FAUX_CAMERA_SRC               0
+#  define FAUX_AUDIO_SRC                0
+#  define FAKE_MUX_ENCODER_SRC_AND_SINK 0|1
+
+fakescreen+fakecamera->comp
+#  define CONFIGURE_SCREENCAP_CHAIN     1
+#  define CONFIGURE_CAMERA_CHAIN        1
+#  define CONFIGURE_AUDIO_CHAIN         0
+#  define CONFIGURE_TEXT_CHAIN          0
+#  define CONFIGURE_COMPOSITING_CHAIN   1
+#  define CONFIGURE_MUX_CHAIN           n/a
+#  define CONFIGURE_OUTPUT_CHAIN        n/a
+#  define CONFIGURE_TEES                1
+#  define FAUX_SCREEN_SRC               1
+#  define FAUX_CAMERA_SRC               1
+#  define FAUX_AUDIO_SRC                0
+#  define FAKE_MUX_ENCODER_SRC_AND_SINK 0|1
+
+fakescreen+fakecamera+fakeaudio->comp->tees->fake fake->enc->mux->output
+#  define CONFIGURE_SCREENCAP_CHAIN     1
+#  define CONFIGURE_CAMERA_CHAIN        1
+#  define CONFIGURE_AUDIO_CHAIN         1
+#  define CONFIGURE_TEXT_CHAIN          0
+#  define CONFIGURE_COMPOSITING_CHAIN   1
+#  define CONFIGURE_MUX_CHAIN           1
+#  define CONFIGURE_OUTPUT_CHAIN        0|1
+#  define CONFIGURE_TEES                1
+#  define FAUX_SCREEN_SRC               1
+#  define FAUX_CAMERA_SRC               1
+#  define FAUX_AUDIO_SRC                1
+#  define FAKE_MUX_ENCODER_SRC_AND_SINK 1
+
+
+### arch package names
+freeglut3-dev           =       freeglut
+g++                                                    
+libasound2-dev          =       alsa-lib                        1.0.29-1
+libcurl4-openssl-dev    =       curl                            7.45.0-1
+libfreetype6-dev        =       freetype2                       2.6.1-1
+libjack-jackd2-dev
+libx11-dev              =       libx11                          1.6.3-1
+libxcomposite-dev       =       libxcomposite                   0.4.4-2
+libxcursor-dev          =       libxcursor                      1.1.14-2
+libxinerama-dev                 libxinerama                     1.1.3-2
+libxrandr-dev           =       libxrandr / libxrandr-git       1.5.0-1
+mesa-common-dev         =       mesa                            11.0.3-1
+

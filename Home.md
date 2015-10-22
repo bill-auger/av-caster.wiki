@@ -2,12 +2,14 @@ feel free to use the [github issue tracker](https://github.com/bill-auger/av-cas
 
 ###NEWS:
 
+####2015-10-21
+milestone 'first usable version' reached - fullscreen screencap, camera overlay, and audio streaming to LCTV with real-time video previews  
+https://www.livecoding.tv/video/lctv-gstreamer-gui-client-281/
+
 ####2015-10-15
 the first full-chain end-to-end broadcast with the new client - fullscreen screencap, camera overlay, and audio streaming to LCTV  
-https://www.livecoding.tv/video/lctv-gstreamer-gui-client-234/
 
 the first end-to-end broadcast with the new client - fullscreen test source, second test source overlay, and audio streaming to LCTV  
-https://www.livecoding.tv/video/lctv-gstreamer-gui-client-228/
 
 ####2015-10-11
 several days of reading , tweaking , and head-scratching in a quagmire have bourne some fruits in the past few days which have marked an encouraging leap forward with the most tenuous and fussy bits implemented - the AvCaster client is now streaming camera and audio into LCTV quite nicely with no apparent stability issues - the only two milestone features remaining are compositing and the splitting of the inputs between the GUI and the muxer  
