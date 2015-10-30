@@ -1,19 +1,106 @@
+###DONE:
+build and package for 32-bit debian
+  * factored fpm command out of .travis.yml into Builds/fpm-build.sh
+  * build and package 32-bit artifact for debian
+  * added Builds/arch/PKGBUILD
+  * moved Builds/LinuxMakefile/debian to Builds/debian
+  * added Builds/debian/push-package.sh
+
+implement interstitial source
+  * allows bypassing of screencap and/or camera
+  * factored gStreamer functinoality out of AvCaster class and into new Gstreamer class
+  * renamed AvCaster::InitGstreamer() to Gstremer::Initialize()
+  * renamed AvCaster::SetGstreamerState() to Gstremer::SetState()
+  * added Gstreamer::InterstitialBin and Gstreamer::ConfigureInterstitial() (snow only)
+  * added Gstreamer::AddBin() Gstreamer::RemoveBin() Gstreamer::IsInPipeline() helpers
+
+redesign GUI and refactor storage
+  * added Preview GUI
+  * moved Config::setConfig() to AvCaster::SetConfig()
+  * added AvCaster::ToggleOutput(), AvCaster::TogglePreview(), AvCaster::ToggleScreencap(),
+          AvCaster::ToggleCamera(), AvCaster::ToggleText(), AvCaster::ToggleConfig(), AvCaster::TogglePreview()
+  * added AvCasterConfig->setCurrentConfig() and MainContent->reloadConfig()
+  * refactored config store into list of semi-static presets and one analogous volatile config
+  * changed semantics of AvCasterConfig->configStore from root node to volatile GUI config
+  * added AvCasterConfig->configRoot and AvCasterConfig->configPresets
+  * added AvCasterConfig::validatePreset()
+  * added AvCasterConfig->validateRootProperty(), AvCasterConfig->validatePresetProperty(),
+          AvCasterConfig->sanitizeRootComboProperty(), AvCasterConfig->sanitizePresetComboProperty() helpers
+  * added AvCasterConfig::presetNames() and AvCaster::PresetNames()
+  * added AvCasterConfig::storePreset() and AvCaster::StorePreset()
+  * added AvCasterConfig::deletePreset() and AvCaster::DeletePreset()
+  * added Gstreamer::Configure() (currently noop)
+
 ###CURRENT:
+  * added AvCaster::GetConfigStore() AvCaster::GetPresetIdx() , AvCaster::GetPresetName() ,
+          AvCaster::GetIsConfigPending() , AvCaster::GetPresetsNames() , AvCaster::GetCameraNames() ,
+          AvCaster::GetAudioNames() , AvCaster::GetPresetIdx() , AvCaster::GetPresetName() ,
+          AvCaster::GetIsConfigPending() , AvCaster::GetPresetsNames() , AvCaster::GetCameraNames() ,
+          AvCaster::GetAudioNames() , AvCaster::GetCameraConfig() , AvCaster::GetCameraResolutions() ,
+          AvCaster::GetCameraResolution() , AvCaster::GetCameraPath() , AvCaster::GetCameraRate()
+
+TODO:
+allow toggle devices, preview, and output
+add GUI group for intersitial image (perhaps file browser)
+implement interstitial
+move CompositeSink into head of MuxBin and rename (possibly remove FullscreenSink and OverlaySink)
+CONFIGURE_COMPOSITOR_CHAIN == false may cause failures now
+factor AvCaster::Configure* methods into Gstreamer::Configure()
+
 
 ###TODO:
   * verify the runtime dependencies
   * connect remaining config GUI controls
-  * fix broken release build then change
-    make CONFIG=Debug && mkdir -p $BIN_DIR && mv build/av-caster-dbg $BIN_DIR/ &&
-    to
-    make CONFIG=Release && mkdir -p $BIN_DIR && mv build/$PROJECT_NAME $BIN_DIR/ &&
   * sanity checks/validations  
   * test for device/screen existence  
-  * add TaceAvCaster.h to jucer (after upgrade)
-  * rename bitrateCombo to videoBitrateCombo (after upgrade)
-  * $(if $(filter-out x86_64 , $(shell uname -m)) , -malign-double , -fPIC) (after upgrade)
   * detect camera resolutions
   * detach cameraDevices and audioDevices from main configStore
+  * GUI styling
+  * GUI tooltips
+  * translations
+
+rm JuceLibraryCode/modules/juce_core/native/juce_curl_Network.cpp JuceLibraryCode/modules/juce_core/text/juce_Base64.cpp JuceLibraryCode/modules/juce_core/text/juce_Base64.h JuceLibraryCode/modules/juce_data_structures/values/juce_ValueTreeSynchroniser.cpp JuceLibraryCode/modules/juce_data_structures/values/juce_ValueTreeSynchroniser.h
+
+git add Builds/GnuMakefile/Makefile AvCaster.jucer Builds/GnuMakefile/Makefile Builds/MacOSX/AvCaster.xcodeproj/project.pbxproj Builds/MacOSX/Info.plist Builds/VisualStudio2008/AvCaster.vcproj Builds/VisualStudio2008/resources.rc Builds/VisualStudio2015/AvCaster.vcxproj Builds/VisualStudio2015/AvCaster.vcxproj.filters Builds/VisualStudio2015/resources.rc Source/AvCaster.cpp Source/AvCasterConfig.h Source/Config.cpp Source/Config.h Source/Trace/TraceAvCaster.h
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+$(if $(filter-out x86_64 , $(shell uname -m)) , -malign-double , -fPIC) (after upgrade)
+$ CONFIG=Release32 PKG_CONFIG_PATH=/usr/lib/i386-linux-gnu/pkgconfig/ make
+
+// debootstrap
+sudo apt-get install debootstrap schroot
+sudo echo "
+[stable-i386]
+description=Debian stable (i386)
+directory=/srv/chroot/stable_i386
+personality=linux32
+root-users=mr-jonze
+type=directory
+users=mr-jonze
+" >> /etc/schroot/schroot.conf
+sudo debootstrap --variant=buildd --arch i386 stable /srv/chroot/stable_i386 http://ftp.de.debian.org/debian/
+schroot -c stable-i386 -u root apt-get install -y --force-yes apt-get install libfreetype6-dev libgstreamer-plugins-base1.0-dev libx11-dev libxcursor-dev libxinerama-dev
+schroot -c stable-i386
+
+// orphaned refs
+* 55707f2 2015-10-22 | release build (HEAD -> rebase, origin/gstreamer, gstreamer) [bill auger]
+* 887ae62 2015-10-22 | start all cameras without specifying caps (origin/travis, origin/master, origin/HEAD, travis, master) [bill auger]
+* bdabf7d 2015-10-21 | add .travis.yml [bill auger]
+* 3b2e26d 2015-10-16 | implement video tees (closes #12) (closes #18) [bill auger]
+* fdb42db 2015-10-15 | Update README.md [bill auger]
+
 
 ###some usefulk links  
 https://packages.qa.debian.org/g/gstreamermm-1.0.html  
@@ -128,7 +215,9 @@ fakescreen+fakecamera+fakeaudio->comp->tees->fake fake->enc->mux->output
 #  define FAKE_MUX_ENCODER_SRC_AND_SINK 1
 
 
-### arch package names
+### arch package
+https://gist.github.com/0c69dd2072891af0e06f.git
+names
 ```
 freeglut3-dev           =       freeglut
 g++                                                    
