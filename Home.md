@@ -2,6 +2,11 @@ feel free to use the [github issue tracker](https://github.com/bill-auger/av-cas
 
 ###NEWS:
 
+####2015-11-02
+implemented saving configurations as separate presets with some default presets for file and rtmp output and one with LCTV hard-coded as destination
+
+[click here for the latest demo](https://www.livecoding.tv/video/lctv-gstreamer-gui-client-352/)
+
 ####2015-10-27
 allow streaming without a camera
 

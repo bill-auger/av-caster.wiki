@@ -31,21 +31,37 @@ redesign GUI and refactor storage
   * added AvCasterConfig::deletePreset() and AvCaster::DeletePreset()
   * added Gstreamer::Configure() (currently noop)
 
-###CURRENT:
-  * added AvCaster::GetConfigStore() AvCaster::GetPresetIdx() , AvCaster::GetPresetName() ,
-          AvCaster::GetIsConfigPending() , AvCaster::GetPresetsNames() , AvCaster::GetCameraNames() ,
-          AvCaster::GetAudioNames() , AvCaster::GetPresetIdx() , AvCaster::GetPresetName() ,
-          AvCaster::GetIsConfigPending() , AvCaster::GetPresetsNames() , AvCaster::GetCameraNames() ,
-          AvCaster::GetAudioNames() , AvCaster::GetCameraConfig() , AvCaster::GetCameraResolutions() ,
-          AvCaster::GetCameraResolution() , AvCaster::GetCameraPath() , AvCaster::GetCameraRate()
+implement config presets (closes #20)
 
-TODO:
-allow toggle devices, preview, and output
-add GUI group for intersitial image (perhaps file browser)
+  * added PresetSeed class for creating default static presets via PresetSeed::NewPreset()
+  * Config GUI reloads each time brought to front
+  * consolidated Config::populateComboboxes() into Config::loadConfig()
+  * consolidated Gstreamer::Configure* methods into Gstreamer::ConfigureTodo()
+  * removed model handles fropm Config and Controls GUI classes in favor of controller getters/setters
+  * added AvCaster::GetConfigStore(), AvCaster::GetPresetIdx(), AvCaster::GetIsConfigPending(), 
+          AvCaster::GetPresetName(), AvCaster::GetPresetsNames(), AvCaster::GetCameraNames(),
+          AvCaster::GetAudioNames(), AvCaster::GetCameraConfig(), AvCaster::GetCameraResolutions(),
+          AvCaster::GetCameraResolution(), AvCaster::GetCameraPath(), AvCaster::GetCameraRate()
+  * added AvCaster::StorePreset(), AvCaster::RenamePreset(),  AvCaster::DeletePreset(),
+          AvCasterStore::storePreset(), AvCasterStore::renamePreset(), AvCasterStore::deletePreset()
+  * added AvCasterStore::loadPreset(), AvCasterStore::presetsNames(), AvCasterStore::cameraNames(),
+          AvCasterStore::audioNames(), AvCasterStore::getCameraConfig(), AvCasterStore::getCameraResolutions()
+  * added Controls::rejectPresetChange(), Controls::setCreatePresetMode(), Controls::isCreatePresetMode()
+  * added Config::configureSlider(), Config::configureTextEditor(), Config::configureCombobox(), Config::enableComponents()
+  * added Controls::configureCombobox(), Controls::handleSaveButton(), Controls::handleNewButton(),
+          Controls::handleDeleteButton(), Controls::handlePresetCombo(), Controls::toggleControls(),
+          Controls::loadConfig(), Controls::rejectPresetChange()
+  * added AvCaster::IsEnvironmentSane(), AvCaster::IsMutablePreset()
+  * renamed AvCaster::ToggleConfig() to AvCaster::RefreshGui()
+
+
+###CURRENT:
+allow toggle devices, preview, and output (#21)
+remove most Config GUI monitors constants
 implement interstitial
 move CompositeSink into head of MuxBin and rename (possibly remove FullscreenSink and OverlaySink)
 CONFIGURE_COMPOSITOR_CHAIN == false may cause failures now
-factor AvCaster::Configure* methods into Gstreamer::Configure()
+
 
 
 ###TODO:
@@ -54,26 +70,15 @@ factor AvCaster::Configure* methods into Gstreamer::Configure()
   * sanity checks/validations  
   * test for device/screen existence  
   * detect camera resolutions
-  * detach cameraDevices and audioDevices from main configStore
   * GUI styling
   * GUI tooltips
   * translations
+TODO: after JUCE upgrade
+  * change listeners of old form SliderListener to new form Slider::Listener
 
 rm JuceLibraryCode/modules/juce_core/native/juce_curl_Network.cpp JuceLibraryCode/modules/juce_core/text/juce_Base64.cpp JuceLibraryCode/modules/juce_core/text/juce_Base64.h JuceLibraryCode/modules/juce_data_structures/values/juce_ValueTreeSynchroniser.cpp JuceLibraryCode/modules/juce_data_structures/values/juce_ValueTreeSynchroniser.h
 
 git add Builds/GnuMakefile/Makefile AvCaster.jucer Builds/GnuMakefile/Makefile Builds/MacOSX/AvCaster.xcodeproj/project.pbxproj Builds/MacOSX/Info.plist Builds/VisualStudio2008/AvCaster.vcproj Builds/VisualStudio2008/resources.rc Builds/VisualStudio2015/AvCaster.vcxproj Builds/VisualStudio2015/AvCaster.vcxproj.filters Builds/VisualStudio2015/resources.rc Source/AvCaster.cpp Source/AvCasterConfig.h Source/Config.cpp Source/Config.h Source/Trace/TraceAvCaster.h
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 $(if $(filter-out x86_64 , $(shell uname -m)) , -malign-double , -fPIC) (after upgrade)
