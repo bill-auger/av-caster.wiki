@@ -1,3 +1,4 @@
+
 ###DONE:
 build and package for 32-bit debian
   * factored fpm command out of .travis.yml into Builds/fpm-build.sh
@@ -54,9 +55,30 @@ implement config presets (closes #20)
   * added AvCaster::IsEnvironmentSane(), AvCaster::IsMutablePreset()
   * renamed AvCaster::ToggleConfig() to AvCaster::RefreshGui()
 
+handle command line arguments
+
+  * renamed AvCaster::IsEnvironmentSane() to AvCaster::ValidateEnvironment()
+  * added AvCaster::HandleCliParams()
+  * renamed AvCasterStore->createPresets() to AvCasterStore->verifyPresets() 
+  * refactored PresetSeed class
+
+refactor Gstreamer class to be more modular
+
+  * CompositeSink is now much larger single preview
+  * added Gstreamer::MakeLctvUrl(), Gstreamer::Unref()
+  * removed Gstreamer::FullscreenSink, Gstreamer::OverlaySink, Gstreamer::CompositeSink
+  * added Gstreamer::WindowHandle
 
 ###CURRENT:
 allow toggle devices, preview, and output (#21)
+  * removed Gstreamer::FullscreenSink, Gstreamer::OverlaySink  and CompositorBin input tees
+  * refactored Gstreamer::ConfigureCompositor()
+  * removed AvCaster::ToggleOutput(), AvCaster::ToggleInterstitial(), AvCaster::ToggleScreencap(),
+            AvCaster::ToggleCamera(), AvCaster::ToggleText(), AvCaster::TogglePreview()
+  * added Gstreamer::ReconfigureOutput(), Gstreamer::ReconfigureInterstitial(), Gstreamer::ReconfigureScreencap()
+          Gstreamer::ReconfigureCamera(), Gstreamer::ReconfigureText(), Gstreamer::ReconfigurePreview()
+  * removed Gstreamer::AddBin(),  Gstreamer::RemoveBin()
+
 remove most Config GUI monitors constants
 implement interstitial
 move CompositeSink into head of MuxBin and rename (possibly remove FullscreenSink and OverlaySink)
@@ -69,20 +91,27 @@ CONFIGURE_COMPOSITOR_CHAIN == false may cause failures now
   * connect remaining config GUI controls
   * sanity checks/validations  
   * test for device/screen existence  
-  * detect camera resolutions
+  * detect camera resolutions and implement device storage (moving CAMERA_RES_ID out of main store)
   * GUI styling
   * GUI tooltips
   * translations
+
 TODO: after JUCE upgrade
   * change listeners of old form SliderListener to new form Slider::Listener
+
+// useful snippets 
+GstElement* GetElement(GstBin* a_bin , String element_id)
+{
+ return gst_bin_get_by_name(a_bin , CHARSTAR(element_id)) ;
+}
 
 rm JuceLibraryCode/modules/juce_core/native/juce_curl_Network.cpp JuceLibraryCode/modules/juce_core/text/juce_Base64.cpp JuceLibraryCode/modules/juce_core/text/juce_Base64.h JuceLibraryCode/modules/juce_data_structures/values/juce_ValueTreeSynchroniser.cpp JuceLibraryCode/modules/juce_data_structures/values/juce_ValueTreeSynchroniser.h
 
 git add Builds/GnuMakefile/Makefile AvCaster.jucer Builds/GnuMakefile/Makefile Builds/MacOSX/AvCaster.xcodeproj/project.pbxproj Builds/MacOSX/Info.plist Builds/VisualStudio2008/AvCaster.vcproj Builds/VisualStudio2008/resources.rc Builds/VisualStudio2015/AvCaster.vcxproj Builds/VisualStudio2015/AvCaster.vcxproj.filters Builds/VisualStudio2015/resources.rc Source/AvCaster.cpp Source/AvCasterConfig.h Source/Config.cpp Source/Config.h Source/Trace/TraceAvCaster.h
 
-
 $(if $(filter-out x86_64 , $(shell uname -m)) , -malign-double , -fPIC) (after upgrade)
 $ CONFIG=Release32 PKG_CONFIG_PATH=/usr/lib/i386-linux-gnu/pkgconfig/ make
+
 
 // debootstrap
 sudo apt-get install debootstrap schroot
@@ -91,9 +120,9 @@ sudo echo "
 description=Debian stable (i386)
 directory=/srv/chroot/stable_i386
 personality=linux32
-root-users=mr-jonze
+root-users=travis
 type=directory
-users=mr-jonze
+users=travis
 " >> /etc/schroot/schroot.conf
 sudo debootstrap --variant=buildd --arch i386 stable /srv/chroot/stable_i386 http://ftp.de.debian.org/debian/
 schroot -c stable-i386 -u root apt-get install -y --force-yes apt-get install libfreetype6-dev libgstreamer-plugins-base1.0-dev libx11-dev libxcursor-dev libxinerama-dev
