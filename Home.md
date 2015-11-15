@@ -2,6 +2,9 @@ feel free to use the [github issue tracker](https://github.com/bill-auger/av-cas
 
 ###NEWS:
 
+####2015-11-07
+the stream output and live preview can now be turned on and off at runtime via control buttons
+
 ####2015-11-02
 implemented saving configurations as separate presets with some default presets for file and rtmp output and one with LCTV hard-coded as destination
 

@@ -62,31 +62,84 @@ handle command line arguments
   * renamed AvCasterStore->createPresets() to AvCasterStore->verifyPresets() 
   * refactored PresetSeed class
 
+###CURRENT:
+allow toggle devices, preview, and output via GUI (issue #21)
+
 refactor Gstreamer class to be more modular
 
+  * Gstreamer Bins provide their own fake sources/sinks when disabled
+  * removed input tees, queues, and sinks from CompositorBin
   * CompositeSink is now much larger single preview
-  * added Gstreamer::MakeLctvUrl(), Gstreamer::Unref()
+  * toggle devices, preview, and output via GUI requires restart (issue #21)
+  * added Gstreamer::MakeLctvUrl(), Gstreamer::MakeVideoCapsString()
   * removed Gstreamer::FullscreenSink, Gstreamer::OverlaySink, Gstreamer::CompositeSink
   * added Gstreamer::WindowHandle
-
-###CURRENT:
-allow toggle devices, preview, and output (#21)
-  * removed Gstreamer::FullscreenSink, Gstreamer::OverlaySink  and CompositorBin input tees
-  * refactored Gstreamer::ConfigureCompositor()
+  * removed Gstreamer::MakeRequestSrcPad(), Gstreamer::MakeRequestSinkPad(), Gstreamer::MakeRequestGhostPad()
   * removed AvCaster::ToggleOutput(), AvCaster::ToggleInterstitial(), AvCaster::ToggleScreencap(),
             AvCaster::ToggleCamera(), AvCaster::ToggleText(), AvCaster::TogglePreview()
   * added Gstreamer::ReconfigureOutput(), Gstreamer::ReconfigureInterstitial(), Gstreamer::ReconfigureScreencap()
           Gstreamer::ReconfigureCamera(), Gstreamer::ReconfigureText(), Gstreamer::ReconfigurePreview()
-  * removed Gstreamer::AddBin(),  Gstreamer::RemoveBin()
+  * renamed Config->outputStreamCombo() to Config->outputSinkCombo()
+  * renamed PresetSeed->containerIdx to PresetSeed->muxerIdx and PresetSeed->streamIdx to PresetSeed->sinkIdx
+  * removed Gstreamer::TogglePreview(), removed Gstreamer::ToggleOutput()
+  * added Gstreamer::NewPipeline(), Gstreamer::NewBin()
+  * renamed Gstreamer::MakeElement(), Gstreamer::MakeCaps() to Gstreamer::NewElement(), Gstreamer::NewCaps()
+  * renamed Gstreamer::MakeGhostSrcPad(), Gstreamer::MakeGhostSinkPad(), Gstreamer::MakeGhostPad() to
+            Gstreamer::NewGhostSrcPad(), Gstreamer::NewGhostSinkPad(), Gstreamer::NewGhostPad()
 
-remove most Config GUI monitors constants
+initialize media pipeline per initial control toggle buttons
+
+  * removed Gstreamer::ConfigureTodo()
+  * renamed Gstreamer::Configure() to Gstreamer::ConfigurePipeline()
+  * detached presets from main store until marshalled to disk
+  * added Gstreamer::IsPlaying(), Gstreamer::IsInPipeline()
+  * added AvCasterStore->toogleControl()
+  * factored out the remaining gStreamer C lib calls into wrappers
+  * added Gstreamer::NewPipeline(), Gstreamer::NewBin(), Gstreamer::RecreateBin()
+  * consolidated explicit caps strings Gstreamer::Make*CapsString()
+  * added Gstreamer::MakeVideoCapsString(), Gstreamer::MakeScreenCapsString(), Gstreamer::MakeCameraCapsString(),
+          Gstreamer::MakeAudioCapsString(), Gstreamer::MakeH264CapsString(), Gstreamer::MakeMp3CapsString()
+  * all bins now are capable of linking themselves to other bins on re-configure
+  * consolidated Gstreamer::ReconfigureOutput(), Gstreamer::ReconfigureInterstitial(), Gstreamer::ReconfigureScreencap()
+                 Gstreamer::ReconfigureCamera(), Gstreamer::ReconfigureText(), Gstreamer::ReconfigurePreview() into
+                 Gstreamer::Reconfigure()
+  * renamed all Gstreamer::AddGhost*Pad() to Gstreamer::NewGhost*Pad()
+  * added Gstreamer::DestroyBin() (may remove in favor of disabled Gstreamer::ReconfigureBin())
+
+toggle preview and output at runtime per control buttons
+
+  * all positioning except for the gstreamer overlay is now done by the jucey bits
+  * added MainContent class to jucer project and removed most positioning constants
+  * added Preview GUI class
+  * added bulid helper scripts to repo at Build/Scripts
+  * added AvCaster::GuiChanged()
+  * added AvCasterStore->getKeyNode(), AvCasterStore->isControlKey(), AvCasterStore->listen()
+  * added Gstreamer::IsInitialized()
+  * added MainContent::getPreviewBounds() and AvCaster::GetPreviewBounds()
+  * added AvCaster::SetStatusL()
+  * added Gstreamer::ConfigureCaps() , Gstreamer::ConfigureQueue() , Gstreamer::ConfigureScreen(),
+          Gstreamer::ConfigureCamera(), Gstreamer::ConfigureFauxVideo(), Gstreamer::ConfigureText(),
+          Gstreamer::ConfigureFile(), Gstreamer::ConfigureCompositor(), Gstreamer::ConfigureCompositorSink(),
+          Gstreamer::ConfigureFauxAudio(), Gstreamer::ConfigureX264Encoder(), Gstreamer::ConfigureLameEncoder(),
+          Gstreamer::ConfigureFlvmux()
+
+housekeeping
+
+  * updated CodeBlocksLinux project
+  * updated changelog, version numbers, and READMEs
+  * added Builds/Scripts/cppcheck-filtered.sh
+  * addresssed some lint issues	
+  * added AvCaster::SetWindowTitle()
+  * removed MainContent::instantiate(), MainContent::setTitle()
+  * removed AvCasterApplication param from MainWindow constructor
+  * removed MainWindow param from MainContent constructor
+
+
+
+###TODO
+re-configure media pipeline at runtime per control toggle buttons
 implement interstitial
-move CompositeSink into head of MuxBin and rename (possibly remove FullscreenSink and OverlaySink)
-CONFIGURE_COMPOSITOR_CHAIN == false may cause failures now
-
-
-
-###TODO:
+replace testvideos with alpha img or fakesrc
   * verify the runtime dependencies
   * connect remaining config GUI controls
   * sanity checks/validations  
@@ -95,6 +148,7 @@ CONFIGURE_COMPOSITOR_CHAIN == false may cause failures now
   * GUI styling
   * GUI tooltips
   * translations
+  * scale inputs to fill compositor output
 
 TODO: after JUCE upgrade
   * change listeners of old form SliderListener to new form Slider::Listener
@@ -105,8 +159,9 @@ GstElement* GetElement(GstBin* a_bin , String element_id)
  return gst_bin_get_by_name(a_bin , CHARSTAR(element_id)) ;
 }
 
-rm JuceLibraryCode/modules/juce_core/native/juce_curl_Network.cpp JuceLibraryCode/modules/juce_core/text/juce_Base64.cpp JuceLibraryCode/modules/juce_core/text/juce_Base64.h JuceLibraryCode/modules/juce_data_structures/values/juce_ValueTreeSynchroniser.cpp JuceLibraryCode/modules/juce_data_structures/values/juce_ValueTreeSynchroniser.h
-
+git add Source/ && git add Builds/ && git add AvCaster.jucer && git add .travis.yml
+git s | grep -v JuceLibraryCode
+git co HEAD JuceLibraryCode && rm JuceLibraryCode/modules/juce_core/native/juce_curl_Network.cpp JuceLibraryCode/modules/juce_core/text/juce_Base64.cpp JuceLibraryCode/modules/juce_core/text/juce_Base64.h JuceLibraryCode/modules/juce_data_structures/values/juce_ValueTreeSynchroniser.cpp JuceLibraryCode/modules/juce_data_structures/values/juce_ValueTreeSynchroniser.h
 git add Builds/GnuMakefile/Makefile AvCaster.jucer Builds/GnuMakefile/Makefile Builds/MacOSX/AvCaster.xcodeproj/project.pbxproj Builds/MacOSX/Info.plist Builds/VisualStudio2008/AvCaster.vcproj Builds/VisualStudio2008/resources.rc Builds/VisualStudio2015/AvCaster.vcxproj Builds/VisualStudio2015/AvCaster.vcxproj.filters Builds/VisualStudio2015/resources.rc Source/AvCaster.cpp Source/AvCasterConfig.h Source/Config.cpp Source/Config.h Source/Trace/TraceAvCaster.h
 
 $(if $(filter-out x86_64 , $(shell uname -m)) , -malign-double , -fPIC) (after upgrade)
