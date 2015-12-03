@@ -62,9 +62,6 @@ handle command line arguments
   * renamed AvCasterStore->createPresets() to AvCasterStore->verifyPresets() 
   * refactored PresetSeed class
 
-###CURRENT:
-allow toggle devices, preview, and output via GUI (issue #21)
-
 refactor Gstreamer class to be more modular
 
   * Gstreamer Bins provide their own fake sources/sinks when disabled
@@ -134,6 +131,41 @@ housekeeping
   * removed AvCasterApplication param from MainWindow constructor
   * removed MainWindow param from MainContent constructor
 
+###CURRENT:
+allow toggle devices, preview, and output via GUI (issue #21)
+
+  * added Gstreamer::GetVersionMajor(), Gstreamer::GetVersionMinor()
+  * split AvCaster::HandleCliParams() into AvCaster::HandleCliParamsPreInit(), AvCaster::HandleCliParamsPostInit()
+
+
+gst uninstalled -->
+sudo apt-get install pkg-config bison flex libglib2.0-dev liborc-0.4-dev autotools gtk-doc-tools
+wget http://cgit.freedesktop.org/gstreamer/gstreamer/plain/scripts/create-uninstalled-setup.sh
+./create-uninstalled-setup.sh
+export PATH=$PATH:/`pwd`
+./gst-master
+each of master/gstreamer
+        master/gst-plugins-base
+        master/gst-plugins-bad
+        master/gst-plugins-good
+        master/gst-plugins-ugly
+cd ea
+./autogen.sh
+make
+
+some plugins not bulit - maybe ok 
+configure: No package 'xv' found
+configure: *** These plugins will not be built: xvimagesink
+
+unknown type name 'GLuint'
+http://lists.freedesktop.org/archives/gstreamer-bugs/2014-October/134824.html
+
+sudo apt-get install build-essential libfreetype6-dev libx11-dev libxcursor-dev libxinerama-dev
+sed s/trusty/wily/g /etc/apt/sources.list > sources.list
+sudo mv sources.list /etc/apt/sources.list
+sudo apt-get install libgstreamer-plugins-base1.0-dev 
+
+
 
 
 ###TODO
@@ -152,6 +184,8 @@ replace testvideos with alpha img or fakesrc
 
 TODO: after JUCE upgrade
   * change listeners of old form SliderListener to new form Slider::Listener
+  * add back codeblocks projects
+
 
 // useful snippets 
 GstElement* GetElement(GstBin* a_bin , String element_id)

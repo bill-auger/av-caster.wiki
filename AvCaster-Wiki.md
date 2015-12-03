@@ -1,6 +1,12 @@
-feel free to use the [github issue tracker](https://github.com/bill-auger/av-caster/issues) for questions or comments
+please use the [github issue tracker][tracker] for bug reports and join the [gitter chat]][gitter] for other questions or comments [![gitter chat][gitter-img]][gitter].
 
 ###NEWS:
+
+####2015-12-02
+package repositories are now hosted on the openSUSE Build Service for the following distros:
+  * Debian 8 , Ubuntu 15.10
+  * Suse Tumbleweed , SUSE 12
+  * CentOS 7 , Fedora 23 , RedHat 7 , ScientificLinux 7
 
 ####2015-11-07
 the stream output and live preview can now be turned on and off at runtime via control buttons
@@ -34,3 +40,8 @@ gStreamer seems to be working out quite well so far - it is currently capturing 
 
 ####2015-09-23
 this project's initial prototype was implemented as a GUI frontend to a ffmpeg/avconv command-line but this approach had some critial limitations and the gStreamer native API was introduced to supply the missing features - we are now exploring the fitness of gStreamer for the handling of all media functionality without the ffmpeg dependency
+
+
+[tracker]:    https://github.com/bill-auger/av-caster/issues
+[gitter-img]: https://badges.gitter.im/Join%20Chat.svg
+[gitter]:     https://gitter.im/bill-auger/av-caster
