@@ -1,181 +1,29 @@
 
 ###DONE:
-build and package for 32-bit debian
-  * factored fpm command out of .travis.yml into Builds/fpm-build.sh
-  * build and package 32-bit artifact for debian
-  * added Builds/arch/PKGBUILD
-  * moved Builds/LinuxMakefile/debian to Builds/debian
-  * added Builds/debian/push-package.sh
 
-implement interstitial source
-  * allows bypassing of screencap and/or camera
-  * factored gStreamer functinoality out of AvCaster class and into new Gstreamer class
-  * renamed AvCaster::InitGstreamer() to Gstremer::Initialize()
-  * renamed AvCaster::SetGstreamerState() to Gstremer::SetState()
-  * added Gstreamer::InterstitialBin and Gstreamer::ConfigureInterstitial() (snow only)
-  * added Gstreamer::AddBin() Gstreamer::RemoveBin() Gstreamer::IsInPipeline() helpers
-
-redesign GUI and refactor storage
-  * added Preview GUI
-  * moved Config::setConfig() to AvCaster::SetConfig()
-  * added AvCaster::ToggleOutput(), AvCaster::TogglePreview(), AvCaster::ToggleScreencap(),
-          AvCaster::ToggleCamera(), AvCaster::ToggleText(), AvCaster::ToggleConfig(), AvCaster::TogglePreview()
-  * added AvCasterConfig->setCurrentConfig() and MainContent->reloadConfig()
-  * refactored config store into list of semi-static presets and one analogous volatile config
-  * changed semantics of AvCasterConfig->configStore from root node to volatile GUI config
-  * added AvCasterConfig->configRoot and AvCasterConfig->configPresets
-  * added AvCasterConfig::validatePreset()
-  * added AvCasterConfig->validateRootProperty(), AvCasterConfig->validatePresetProperty(),
-          AvCasterConfig->sanitizeRootComboProperty(), AvCasterConfig->sanitizePresetComboProperty() helpers
-  * added AvCasterConfig::presetNames() and AvCaster::PresetNames()
-  * added AvCasterConfig::storePreset() and AvCaster::StorePreset()
-  * added AvCasterConfig::deletePreset() and AvCaster::DeletePreset()
-  * added Gstreamer::Configure() (currently noop)
-
-implement config presets (closes #20)
-
-  * added PresetSeed class for creating default static presets via PresetSeed::NewPreset()
-  * Config GUI reloads each time brought to front
-  * consolidated Config::populateComboboxes() into Config::loadConfig()
-  * consolidated Gstreamer::Configure* methods into Gstreamer::ConfigureTodo()
-  * removed model handles fropm Config and Controls GUI classes in favor of controller getters/setters
-  * added AvCaster::GetConfigStore(), AvCaster::GetPresetIdx(), AvCaster::GetIsConfigPending(), 
-          AvCaster::GetPresetName(), AvCaster::GetPresetsNames(), AvCaster::GetCameraNames(),
-          AvCaster::GetAudioNames(), AvCaster::GetCameraConfig(), AvCaster::GetCameraResolutions(),
-          AvCaster::GetCameraResolution(), AvCaster::GetCameraPath(), AvCaster::GetCameraRate()
-  * added AvCaster::StorePreset(), AvCaster::RenamePreset(),  AvCaster::DeletePreset(),
-          AvCasterStore::storePreset(), AvCasterStore::renamePreset(), AvCasterStore::deletePreset()
-  * added AvCasterStore::loadPreset(), AvCasterStore::presetsNames(), AvCasterStore::cameraNames(),
-          AvCasterStore::audioNames(), AvCasterStore::getCameraConfig(), AvCasterStore::getCameraResolutions()
-  * added Controls::rejectPresetChange(), Controls::setCreatePresetMode(), Controls::isCreatePresetMode()
-  * added Config::configureSlider(), Config::configureTextEditor(), Config::configureCombobox(), Config::enableComponents()
-  * added Controls::configureCombobox(), Controls::handleSaveButton(), Controls::handleNewButton(),
-          Controls::handleDeleteButton(), Controls::handlePresetCombo(), Controls::toggleControls(),
-          Controls::loadConfig(), Controls::rejectPresetChange()
-  * added AvCaster::IsEnvironmentSane(), AvCaster::IsMutablePreset()
-  * renamed AvCaster::ToggleConfig() to AvCaster::RefreshGui()
-
-handle command line arguments
-
-  * renamed AvCaster::IsEnvironmentSane() to AvCaster::ValidateEnvironment()
-  * added AvCaster::HandleCliParams()
-  * renamed AvCasterStore->createPresets() to AvCasterStore->verifyPresets() 
-  * refactored PresetSeed class
-
-refactor Gstreamer class to be more modular
-
-  * Gstreamer Bins provide their own fake sources/sinks when disabled
-  * removed input tees, queues, and sinks from CompositorBin
-  * CompositeSink is now much larger single preview
-  * toggle devices, preview, and output via GUI requires restart (issue #21)
-  * added Gstreamer::MakeLctvUrl(), Gstreamer::MakeVideoCapsString()
-  * removed Gstreamer::FullscreenSink, Gstreamer::OverlaySink, Gstreamer::CompositeSink
-  * added Gstreamer::WindowHandle
-  * removed Gstreamer::MakeRequestSrcPad(), Gstreamer::MakeRequestSinkPad(), Gstreamer::MakeRequestGhostPad()
-  * removed AvCaster::ToggleOutput(), AvCaster::ToggleInterstitial(), AvCaster::ToggleScreencap(),
-            AvCaster::ToggleCamera(), AvCaster::ToggleText(), AvCaster::TogglePreview()
-  * added Gstreamer::ReconfigureOutput(), Gstreamer::ReconfigureInterstitial(), Gstreamer::ReconfigureScreencap()
-          Gstreamer::ReconfigureCamera(), Gstreamer::ReconfigureText(), Gstreamer::ReconfigurePreview()
-  * renamed Config->outputStreamCombo() to Config->outputSinkCombo()
-  * renamed PresetSeed->containerIdx to PresetSeed->muxerIdx and PresetSeed->streamIdx to PresetSeed->sinkIdx
-  * removed Gstreamer::TogglePreview(), removed Gstreamer::ToggleOutput()
-  * added Gstreamer::NewPipeline(), Gstreamer::NewBin()
-  * renamed Gstreamer::MakeElement(), Gstreamer::MakeCaps() to Gstreamer::NewElement(), Gstreamer::NewCaps()
-  * renamed Gstreamer::MakeGhostSrcPad(), Gstreamer::MakeGhostSinkPad(), Gstreamer::MakeGhostPad() to
-            Gstreamer::NewGhostSrcPad(), Gstreamer::NewGhostSinkPad(), Gstreamer::NewGhostPad()
-
-initialize media pipeline per initial control toggle buttons
-
-  * removed Gstreamer::ConfigureTodo()
-  * renamed Gstreamer::Configure() to Gstreamer::ConfigurePipeline()
-  * detached presets from main store until marshalled to disk
-  * added Gstreamer::IsPlaying(), Gstreamer::IsInPipeline()
-  * added AvCasterStore->toogleControl()
-  * factored out the remaining gStreamer C lib calls into wrappers
-  * added Gstreamer::NewPipeline(), Gstreamer::NewBin(), Gstreamer::RecreateBin()
-  * consolidated explicit caps strings Gstreamer::Make*CapsString()
-  * added Gstreamer::MakeVideoCapsString(), Gstreamer::MakeScreenCapsString(), Gstreamer::MakeCameraCapsString(),
-          Gstreamer::MakeAudioCapsString(), Gstreamer::MakeH264CapsString(), Gstreamer::MakeMp3CapsString()
-  * all bins now are capable of linking themselves to other bins on re-configure
-  * consolidated Gstreamer::ReconfigureOutput(), Gstreamer::ReconfigureInterstitial(), Gstreamer::ReconfigureScreencap()
-                 Gstreamer::ReconfigureCamera(), Gstreamer::ReconfigureText(), Gstreamer::ReconfigurePreview() into
-                 Gstreamer::Reconfigure()
-  * renamed all Gstreamer::AddGhost*Pad() to Gstreamer::NewGhost*Pad()
-  * added Gstreamer::DestroyBin() (may remove in favor of disabled Gstreamer::ReconfigureBin())
-
-toggle preview and output at runtime per control buttons
-
-  * all positioning except for the gstreamer overlay is now done by the jucey bits
-  * added MainContent class to jucer project and removed most positioning constants
-  * added Preview GUI class
-  * added bulid helper scripts to repo at Build/Scripts
-  * added AvCaster::GuiChanged()
-  * added AvCasterStore->getKeyNode(), AvCasterStore->isControlKey(), AvCasterStore->listen()
-  * added Gstreamer::IsInitialized()
-  * added MainContent::getPreviewBounds() and AvCaster::GetPreviewBounds()
-  * added AvCaster::SetStatusL()
-  * added Gstreamer::ConfigureCaps() , Gstreamer::ConfigureQueue() , Gstreamer::ConfigureScreen(),
-          Gstreamer::ConfigureCamera(), Gstreamer::ConfigureFauxVideo(), Gstreamer::ConfigureText(),
-          Gstreamer::ConfigureFile(), Gstreamer::ConfigureCompositor(), Gstreamer::ConfigureCompositorSink(),
-          Gstreamer::ConfigureFauxAudio(), Gstreamer::ConfigureX264Encoder(), Gstreamer::ConfigureLameEncoder(),
-          Gstreamer::ConfigureFlvmux()
-
-housekeeping
-
-  * updated CodeBlocksLinux project
-  * updated changelog, version numbers, and READMEs
-  * added Builds/Scripts/cppcheck-filtered.sh
-  * addresssed some lint issues	
-  * added AvCaster::SetWindowTitle()
-  * removed MainContent::instantiate(), MainContent::setTitle()
-  * removed AvCasterApplication param from MainWindow constructor
-  * removed MainWindow param from MainContent constructor
 
 ###CURRENT:
 allow toggle devices, preview, and output via GUI (issue #21)
 
   * added Gstreamer::GetVersionMajor(), Gstreamer::GetVersionMinor()
   * split AvCaster::HandleCliParams() into AvCaster::HandleCliParamsPreInit(), AvCaster::HandleCliParamsPostInit()
-
-
-gst uninstalled -->
-sudo apt-get install pkg-config bison flex libglib2.0-dev liborc-0.4-dev autotools gtk-doc-tools
-wget http://cgit.freedesktop.org/gstreamer/gstreamer/plain/scripts/create-uninstalled-setup.sh
-./create-uninstalled-setup.sh
-export PATH=$PATH:/`pwd`
-./gst-master
-each of master/gstreamer
-        master/gst-plugins-base
-        master/gst-plugins-bad
-        master/gst-plugins-good
-        master/gst-plugins-ugly
-cd ea
-./autogen.sh
-make
-
-some plugins not bulit - maybe ok 
-configure: No package 'xv' found
-configure: *** These plugins will not be built: xvimagesink
-
-unknown type name 'GLuint'
-http://lists.freedesktop.org/archives/gstreamer-bugs/2014-October/134824.html
-
-sudo apt-get install build-essential libfreetype6-dev libx11-dev libxcursor-dev libxinerama-dev
-sed s/trusty/wily/g /etc/apt/sources.list > sources.list
-sudo mv sources.list /etc/apt/sources.list
-sudo apt-get install libgstreamer-plugins-base1.0-dev 
-
-
-
+  * removed 32bit build and all packaging from travis
+  * packaging migrated to openSUSE Build Service
+  * added openSUSE Build Service support files
+  * deleted fpm and packagecloud helper scripts
+  * added correct md5sum to PKGBUILD
 
 ###TODO
+bitlbee login fails if another client already logged in
+if IrcClient is not to be run in own thread remove Thread superclass RUN_NETWORK_AS_THREAD
+how to detect other mods in lctv chat
 re-configure media pipeline at runtime per control toggle buttons
 implement interstitial
 replace testvideos with alpha img or fakesrc
   * verify the runtime dependencies
   * connect remaining config GUI controls
-  * sanity checks/validations  
-  * test for device/screen existence  
+  * sanity checks/validations
+  * test for device/screen existence
   * detect camera resolutions and implement device storage (moving CAMERA_RES_ID out of main store)
   * GUI styling
   * GUI tooltips
@@ -187,7 +35,7 @@ TODO: after JUCE upgrade
   * add back codeblocks projects
 
 
-// useful snippets 
+// useful snippets
 GstElement* GetElement(GstBin* a_bin , String element_id)
 {
  return gst_bin_get_by_name(a_bin , CHARSTAR(element_id)) ;
@@ -225,9 +73,9 @@ schroot -c stable-i386
 * fdb42db 2015-10-15 | Update README.md [bill auger]
 
 
-###some usefulk links  
-https://packages.qa.debian.org/g/gstreamermm-1.0.html  
-http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gst-plugins-base-libs/html/gst-plugins-base-libs-gstvideooverlay.html  
+###some usefulk links
+https://packages.qa.debian.org/g/gstreamermm-1.0.html
+http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gst-plugins-base-libs/html/gst-plugins-base-libs-gstvideooverlay.html
 
 
 ###WARNINGS:
@@ -343,7 +191,7 @@ https://gist.github.com/0c69dd2072891af0e06f.git
 names
 ```
 freeglut3-dev           =       freeglut
-g++                                                    
+g++
 libasound2-dev          =       alsa-lib                        1.0.29-1
 libcurl4-openssl-dev    =       curl                            7.45.0-1
 libfreetype6-dev        =       freetype2                       2.6.1-1
@@ -355,8 +203,8 @@ libxinerama-dev                 libxinerama                     1.1.3-2
 libxrandr-dev           =       libxrandr / libxrandr-git       1.5.0-1
 mesa-common-dev         =       mesa                            11.0.3-1
 
-arch additional reqs  
-libgstopencv.so  
+arch additional reqs
+libgstopencv.so
 libgstopenal.so
 ```
 
@@ -380,7 +228,7 @@ ioctl: VIDIOC_ENUM_FMT
                         Interval: Discrete 0.033s (30.000 fps)
                 Size: Discrete 1280x720
                         Interval: Discrete 0.100s (10.000 fps)
- 
+
         Index       : 1
         Type        : Video Capture
         Pixel Format: 'MJPG' (compressed)
@@ -423,3 +271,37 @@ while (ioctl(fd, VIDIOC_ENUM_FMT, &fmt) >= 0)
   ++fmt.index ;
 }
 ```
+
+
+
+
+
+gst uninstalled -->
+sudo apt-get install pkg-config bison flex libglib2.0-dev liborc-0.4-dev autotools gtk-doc-tools
+wget http://cgit.freedesktop.org/gstreamer/gstreamer/plain/scripts/create-uninstalled-setup.sh
+./create-uninstalled-setup.sh
+export PATH=$PATH:/`pwd`
+./gst-master
+each of master/gstreamer
+        master/gst-plugins-base
+        master/gst-plugins-bad
+        master/gst-plugins-good
+        master/gst-plugins-ugly
+cd ea
+./autogen.sh
+make
+
+some plugins not bulit - maybe ok
+configure: No package 'xv' found
+configure: *** These plugins will not be built: xvimagesink
+
+unknown type name 'GLuint'
+http://lists.freedesktop.org/archives/gstreamer-bugs/2014-October/134824.html
+
+sudo apt-get install build-essential libfreetype6-dev libx11-dev libxcursor-dev libxinerama-dev
+sed s/trusty/wily/g /etc/apt/sources.list > sources.list
+sudo mv sources.list /etc/apt/sources.list
+sudo apt-get install libgstreamer-plugins-base1.0-dev
+
+
+

@@ -5,8 +5,8 @@ please use the [github issue tracker][tracker] for bug reports and join the [git
 ####2015-12-02
 package repositories are now hosted on the openSUSE Build Service for the following distros:
   * Debian 8 , Ubuntu 15.10
-  * Suse Tumbleweed , SUSE 12
-  * CentOS 7 , Fedora 23 , RedHat 7 , ScientificLinux 7
+  * SUSE 12 , Suse Tumbleweed
+  * CentOS 7 , Fedora 23 , RedHat 7
 
 ####2015-11-07
 the stream output and live preview can now be turned on and off at runtime via control buttons
