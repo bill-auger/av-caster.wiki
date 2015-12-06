@@ -1,17 +1,48 @@
 
 ###DONE:
 
+add chat feature (issue #30)
 
-###CURRENT:
-allow toggle devices, preview, and output via GUI (issue #21)
+chat feature is  implemented using libircclient
+DONE: 
+implemenet chat
 
-  * added Gstreamer::GetVersionMajor(), Gstreamer::GetVersionMinor()
-  * split AvCaster::HandleCliParams() into AvCaster::HandleCliParamsPreInit(), AvCaster::HandleCliParamsPostInit()
   * removed 32bit build and all packaging from travis
   * packaging migrated to openSUSE Build Service
   * added openSUSE Build Service support files
   * deleted fpm and packagecloud helper scripts
   * added correct md5sum to PKGBUILD
+  * added IrcClient wrapper class and Chat , ChatList , ChatListItem GUI classes
+  * added AvCaster::Irc static instance of libircclient wrapper
+  * added AvCaster::AddChatLine() , AvCaster::SendChat() , AvCaster::GetVersionString() ,
+          AvCaster::UpdateChatNicks() , AvCaster::GetChatNicks()
+  * moved AvCaster::SetConfig() to AvCasterStore->setConfig()
+  * renamed AvCaster::GuiChanged() to AvCaster::SetConfig()
+  * removed AvCasterStore->devicesNames()
+  * added AvCasterStore->chatters store and MainContent->initialize() for chatters_store
+  * removed Gstreamer::WindowHandle in favor of AvCaster::GetGuiXwinHandle()
+  * added Gstreamer::GetVersionMajor(), Gstreamer::GetVersionMinor() , Gstreamer::IsSufficientVersion() 
+  * split AvCaster::HandleCliParams() into AvCaster::HandleCliParamsPreInit(), AvCaster::HandleCliParamsPostInit()
+  * added PresetSeed->isAudioOn (and friends - no GUI support)
+
+
+* ab16e12 2015-12-05 | stash8 (HEAD -> chat) [bill auger]
+* 44d564c 2015-12-05 | revertme [bill auger]
+* 6aa0d6d 2015-12-02 | remove 32bit build and all packaging from travis (origin/travis, travis) [bill auger]
+* c4d9818 2015-11-23 | stash5 [bill auger]
+* 484644e 2015-11-22 | stash4 (origin/chat) [bill auger]
+* 8d98fbd 2015-11-20 | stash3 [bill auger]
+* a81f24e 2015-11-20 | stash2 [bill auger]
+* ed2420b 2015-11-19 | stash [bill auger]
+* 31d2629 2015-11-18 | testing [bill auger]
+* 50612f8 2015-11-18 | testing (development) [bill auger]
+* 86435d4 2015-11-16 | update project files [bill auger]
+* ebb875a 2015-11-16 | update README.md (origin/master, origin/HEAD, master) [bill auger]
+
+
+###CURRENT:
+allow toggle devices, preview, and output via GUI (issue #21)
+
 
 ###TODO
 bitlbee login fails if another client already logged in
