@@ -1,6 +1,12 @@
-please use the [github issue tracker][tracker] for bug reports and join the [gitter chat]][gitter] for other questions or comments [![gitter chat][gitter-img]][gitter].
+please use the [github issue tracker][tracker] for bug reports and join the [gitter chat][gitter] for other questions or comments.
+
+[![gitter chat][gitter-img]][gitter]
+
 
 ###NEWS:
+
+####2015-12-26
+an experimental chat feature is mostly implemented and should be usable for the next version - also i would like to welcome sonulohani to the project who has offered to help out with some new design
 
 ####2015-12-02
 package repositories are now hosted on the openSUSE Build Service for the following distros:

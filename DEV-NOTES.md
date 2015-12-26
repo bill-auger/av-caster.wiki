@@ -3,10 +3,6 @@
 
 add chat feature (issue #30)
 
-chat feature is  implemented using libircclient
-DONE: 
-implemenet chat
-
   * removed 32bit build and all packaging from travis
   * packaging migrated to openSUSE Build Service
   * added openSUSE Build Service support files
@@ -25,30 +21,149 @@ implemenet chat
   * split AvCaster::HandleCliParams() into AvCaster::HandleCliParamsPreInit(), AvCaster::HandleCliParamsPostInit()
   * added PresetSeed->isAudioOn (and friends - no GUI support)
 
+chat orphan stashes
+ab16e12 2015-12-05 | stash8 (HEAD -> chat) [bill auger]
+44d564c 2015-12-05 | revertme [bill auger]
+6aa0d6d 2015-12-02 | remove 32bit build and all packaging from travis (origin/travis, travis) [bill auger]
+c4d9818 2015-11-23 | stash5 [bill auger]
+484644e 2015-11-22 | stash4 (origin/chat) [bill auger]
+8d98fbd 2015-11-20 | stash3 [bill auger]
+a81f24e 2015-11-20 | stash2 [bill auger]
+ed2420b 2015-11-19 | stash [bill auger]
+31d2629 2015-11-18 | testing [bill auger]
+50612f8 2015-11-18 | testing (development) [bill auger]
+86435d4 2015-11-16 | update project files [bill auger]
+ebb875a 2015-11-16 | update README.md (origin/master, origin/HEAD, master) [bill auger]
 
-* ab16e12 2015-12-05 | stash8 (HEAD -> chat) [bill auger]
-* 44d564c 2015-12-05 | revertme [bill auger]
-* 6aa0d6d 2015-12-02 | remove 32bit build and all packaging from travis (origin/travis, travis) [bill auger]
-* c4d9818 2015-11-23 | stash5 [bill auger]
-* 484644e 2015-11-22 | stash4 (origin/chat) [bill auger]
-* 8d98fbd 2015-11-20 | stash3 [bill auger]
-* a81f24e 2015-11-20 | stash2 [bill auger]
-* ed2420b 2015-11-19 | stash [bill auger]
-* 31d2629 2015-11-18 | testing [bill auger]
-* 50612f8 2015-11-18 | testing (development) [bill auger]
-* 86435d4 2015-11-16 | update project files [bill auger]
-* ebb875a 2015-11-16 | update README.md (origin/master, origin/HEAD, master) [bill auger]
+create storage for chat servers and nicks
+
+  * added storage for IrcServerInfo persistence
+  * refactored IrcClient to allow multiple networks
+  * added AvCaster::RenameServer
+  * renamed AvCasterStore->validateProperty() to AvCasterStore->verifyProperty()
+  * renamed AvCasterStore->validateRootProperty() to AvCasterStore->verifyRootProperty()
+  * renamed AvCasterStore->validatePresetProperty() to AvCasterStore->verifyPresetProperty()
+  * added AvCasterStore->getOrCreatePresets() , AvCasterStore->getOrCreateServers()
+  * renamed AvCasterStore->validatePreset() to AvCasterStore->verifyPreset()
+  * renamed AvCasterStore->sanitizeConfig() to AvCasterStore->sanitizeRoot()
+  * added AvCasterStore->verifyRoot() , AvCasterStore->verifyPresets() ,
+          AvCasterStore->sanitizePresets() , AvCasterStore->sanitizePreset()
+  * moved AvCasterStore->chatters to child of each of AvCasterStore->servers
+  * added IrcClient->serversStore
+
+handle nick on IRC alias hosts properly
+
+  * added AvCaster::UpdateIrcHost() , AvCasterStore::UpdateIrcHost()
+  * added IrcClient->AddServerChat() , IrcClient->AddClientChat() , IrcClient->AddUserChat() helpers
+
+refactor for new GUI layout
+
+  * split Controls panel class into Controls and Presets
+  * added Presets class
+  * moved Controls::handlePresetCombo() to AvCaster::SetPreset()
+  * moved Controls::rejectPresetChange() to AvCaster::RejectPresetChange()
+  * moved Controls::setCreatePresetMode() to MainContent::setCreatePresetMode()
+  * moved Controls::isCreatePresetMode() to MainContent::isCreatePresetMode()
+  * moved Controls::configureCombobox() to MainContent::configureCombobox()
+  * added MainContent::loadPresetsCombo()
+
+add cli switch to disable chat (issue #34)
+
+  * added cli switches for disabling chat , compositor (nyi) , preview (nyi)
+  * filtered ANSI color codes from messages
+  * tokenized LCTV message timestamps
+  * added AvCaster::IsCompositorEnabled , AvCaster::IsPreviewEnabled , AvCaster::IsChatEnabled ;
+  * added AvCasterStore->verifyServers() , AvCasterStore->verifyServer()
+  * added ChatList->isChattersNode()
+  * added IrcClient::OnNickChange() , IrcClient::ProcessTextMeta() , IrcClient::ProcessTimestamp()
+
+add cli switches to disable media and preview (issue #34)
+
+  * added AvCaster::IsMediaEnabled , AvCaster::GetIsMediaEnabled()
+  * added AvCaster::GetIsCompositorEnabled() ,AvCaster::GetIsPreviewEnabled()
+
+add cli switches to disable remaining media elements (issue #34)
+
+  * added AvCaster::IsScreenEnabled , AvCaster::IsCameraEnabled , AvCaster::IsTextEnabled
+  * added AvCaster::GetIsAudioEnabled() , AvCaster::GetIsScreenEnabled() , AvCaster::GetIsCameraEnabled() ,
+          AvCaster::GetIsTextEnabled() ,AvCaster::GetIsImageEnabled()
+
+sort and separate chat nicks by network
+
+  * added AvCasterStore::getChatNicks()
+  * made Chat a ValueTree::Listener for add/remove servers/ChatLists
+  * added Chat->refresh() , Chat->createChatList() , Chat->destroyChatList() , Chat->isServersNode()
+  * instantiate multiple ChatLists as needed - passing chattersStore into ChatList constructor
+  * ChatLists now listen only on their own chattersStore
+  * renamed ChatList->serversStore to ChatList->chattersStore
+  * removed ChatList->nicks , ChatList->reloadNicks () , ChatList->isChattersNode()
 
 
-###CURRENT:
+CURRENT:
+disable runtime features via cli args (issue #34)
 allow toggle devices, preview, and output via GUI (issue #21)
 
+  * recovers gracefully from audio device init failures
+  * fixed testaudio caps
+  * added Controls->audioToggle
+  * added AvCaster::HandleCliParamsTerminating()
+  * merged AvCaster::HandleCliParamsPreInit() and AvCaster::HandleCliParamsPostInit() into AvCaster::ProcessCliParams()
+  * added Gstreamer::RemoveElement() , Gstreamer::IsInBin()
+  * added AvCaster::GetIsChatEnabled() , AvCaster::IsInitialized , AvCaster::GetIsInitialized()
+  * removed AvCaster::GetGuiXwinHandle()
+  * renamed AvCasterStore->toogleControl() to AvCasterStore->revertControl()
+  * renamed Gstreamer::PreviewSink to Gstreamer::PreviewRealSink
+  * added Gstreamer::PreviewQueue , Gstreamer::PreviewFauxSink
+  * added Gstreamer::AudioAlsaSource , Gstreamer::AudioPulseSource , Gstreamer::AudioJackSource ,
+          Gstreamer::AudioTestSource , Gstreamer::AudioCaps
+  * added Gstreamer::PreviewXwin 
+  * added Gstreamer::ReloadConfig()
+  * renamed all Gstreamer::Configure*Bin() to Gstreamer::Build*Bin()
+  * renamed Gstreamer::ConfigureFauxVideo() to Gstreamer::ConfigureTestVideo()
+  * renamed Gstreamer::ConfigureFauxAudio() to Gstreamer::ConfigureFauxSource()
+  * removed Gstreamer::ConfigurePipeline() , Gstreamer::ReconfigureBin() , Gstreamer::RecreateBin()
+  * added Gstreamer::SetMessageHandler() , Gstreamer::HandleMessage() , Gstreamer::HandleErrorMessage()
+  * added Gstreamer::ConfigurePreview() , Gstreamer::ConfigureAudio()
+  * removed Gstreamer::DeleteElement() , Gstreamer::DestroyBin() , Gstreamer::RecreateBin()
+  * added Gstreamer::RemoveElement() , Gstreamer::DestroyElement()
+  * added Gstreamer::GetElementId() , Gstreamer::GetPadId() , Gstreamer::IsInBin()
+  * removed Gstreamer::GetVersionMajor() , Gstreamer::GetVersionMinor()
 
-###TODO
+
+can you hear me speaking ?
+öäå ø æ
+
+
+###TODO:
+IrcClient:
+eliminate IrcSServerInfo ???
+eliminate host , port , nick globals
+eliminate RUN_NETWORK_AS_PROC ???
+eliminate IRCCLIENT_HAS_MULTIPLE_SESSIONS ??? (perhaps as feature mutually exclusive with RUN_NETWORK_AS_PROC)
+<freenode:#opensuse-buildservice:darix> osc linkpac openSUSE:Factory/libircclient <yourproject>
+AvCaster:
+GetIs*Enabled() functions and possibly Is*Enabled vars are probably not needed - perhaps their semantic could be to set *_ACTIVE_ID storeage false and disable the control buttons
+Gstreamer:
+ensure heed the semantics of is_enabled/AvCaster::Is*Enabled() and is_active/AvCaster::Is*Active()
+eliminate DETACH_PREVIEW_BIN_INSTEAD_OF_RECREATE
+eliminate DETACH_OUTPUT_BIN_INSTEAD_OF_RECREATE
+eliminate RESIZE_PREVIEW_BIN_INSTEAD_OF_RECREATE
+eliminate DETACH_PREVIEW_BIN_INSTEAD_OF_RECREATE
+eliminate DETACH_OUTPUT_BIN_INSTEAD_OF_RECREATE
+eliminate NATIVE_CAMERA_RESOLUTION_ONLY
+eliminate SHOW_DISABLED_PREVIEW_TINY
+AvCasterStore:
+eliminate INJECT_DEFAULT_CAMERA_DEVICE_INFO ??
+eliminate FIX_OUTPUT_RESOLUTION_TO_LARGEST_INPUT
+
+
+more:
 bitlbee login fails if another client already logged in
 if IrcClient is not to be run in own thread remove Thread superclass RUN_NETWORK_AS_THREAD
+if multiple IrcClient instances then remove this->servers
 how to detect other mods in lctv chat
 re-configure media pipeline at runtime per control toggle buttons
+  -> try make every bin robustly "pluggable" via cliargs=>storage to aid in debugging on various systems
 implement interstitial
 replace testvideos with alpha img or fakesrc
   * verify the runtime dependencies
