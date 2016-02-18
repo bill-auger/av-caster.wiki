@@ -98,8 +98,6 @@ sort and separate chat nicks by network
   * renamed ChatList->serversStore to ChatList->chattersStore
   * removed ChatList->nicks , ChatList->reloadNicks () , ChatList->isChattersNode()
 
-
-CURRENT:
 disable runtime features via cli args (issue #34)
 allow toggle devices, preview, and output via GUI (issue #21)
 
@@ -129,9 +127,48 @@ allow toggle devices, preview, and output via GUI (issue #21)
   * added Gstreamer::GetElementId() , Gstreamer::GetPadId() , Gstreamer::IsInBin()
   * removed Gstreamer::GetVersionMajor() , Gstreamer::GetVersionMinor()
 
+disable runtime features via cli args (issue #34)
+
+  * recovers gracefully from audio device init failures
+  * fixed testaudio caps
+  * added Controls->audioToggle
+  * added AvCaster::HandleCliParamsTerminating()
+  * merged AvCaster::HandleCliParamsPreInit() and AvCaster::HandleCliParamsPostInit()
+           into AvCaster::ProcessCliParams()
+  * added AvCaster::GetIsChatEnabled() , AvCaster::IsInitialized ,
+          AvCaster::GetIsInitialized()
+  * removed AvCaster::GetGuiXwinHandle()
+  * renamed AvCasterStore->toogleControl() to AvCasterStore->revertControl()
+  * renamed Gstreamer::PreviewSink to Gstreamer::PreviewRealSink
+  * added Gstreamer::PreviewQueue , Gstreamer::PreviewFauxSink
+  * added Gstreamer::AudioAlsaSource , Gstreamer::AudioPulseSource ,
+          Gstreamer::AudioJackSource , Gstreamer::AudioTestSource , Gstreamer::AudioCaps
+  * added Gstreamer::PreviewXwin
+  * added Gstreamer::ReloadConfig()
+  * renamed all Gstreamer::Configure*Bin() to Gstreamer::Build*Bin()
+  * renamed Gstreamer::ConfigureFauxVideo() to Gstreamer::ConfigureTestVideo()
+  * renamed Gstreamer::ConfigureFauxAudio() to Gstreamer::ConfigureFauxSource()
+  * removed Gstreamer::ConfigurePipeline() , Gstreamer::ReconfigureBin() ,
+            Gstreamer::RecreateBin()
+  * added Gstreamer::SetMessageHandler() , Gstreamer::HandleMessage() ,
+          Gstreamer::HandleErrorMessage()
+  * added Gstreamer::ConfigurePreview() , Gstreamer::ConfigureAudio()
+  * removed Gstreamer::DeleteElement() , Gstreamer::DestroyBin() ,
+            Gstreamer::RecreateBin()
+  * added Gstreamer::RemoveElement() , Gstreamer::DestroyElement()
+  * added Gstreamer::GetElementId() , Gstreamer::GetPadId() , Gstreamer::IsInBin()
+  * removed Gstreamer::GetVersionMajor() , Gstreamer::GetVersionMinor()
+  * connect Gstreamer bins staticly upon init
+  * removed Gstreamer::IsPlaying()
+  * renamed AVCaster::SetWindowTitle() to AVCaster::RefreshStatus() and AVCaster::SetStatusL()
+  * renamed AvCasterStore->revertControl() to AvCasterStore->deactivateControl()
+            and added AvCaster::DeactivateControl()
+
 
 can you hear me speaking ?
 öäå ø æ
+
+###CURRENT:
 
 
 ###TODO:
@@ -189,7 +226,7 @@ GstElement* GetElement(GstBin* a_bin , String element_id)
 
 git add Source/ && git add Builds/ && git add AvCaster.jucer && git add .travis.yml
 git s | grep -v JuceLibraryCode
-git co HEAD JuceLibraryCode && rm JuceLibraryCode/modules/juce_core/native/juce_curl_Network.cpp JuceLibraryCode/modules/juce_core/text/juce_Base64.cpp JuceLibraryCode/modules/juce_core/text/juce_Base64.h JuceLibraryCode/modules/juce_data_structures/values/juce_ValueTreeSynchroniser.cpp JuceLibraryCode/modules/juce_data_structures/values/juce_ValueTreeSynchroniser.h
+git co HEAD JuceLibraryCode && rm JuceLibraryCode/modules/juce_core/native/juce_curl_Network.cpp JuceLibraryCode/modules/juce_core/text/juce_Base64.cpp JuceLibraryCode/modules/juce_core/text/juce_Base64.h JuceLibraryCode/modules/juce_data_structures/values/juce_ValueTreeSynchroniser.cpp JuceLibraryCode/modules/juce_data_structures/values/juce_ValueTreeSynchroniser.h JuceLibraryCode/modules/juce_core/containers/juce_ListenerList.h JuceLibraryCode/modules/juce_core/maths/juce_StatisticsAccumulator.h JuceLibraryCode/modules/juce_core/native/java/AndroidMidi.java JuceLibraryCode/modules/juce_core/native/java/AndroidMidiFallback.java JuceLibraryCode/modules/juce_core/native/juce_mac_ClangBugWorkaround.h
 git add Builds/GnuMakefile/Makefile AvCaster.jucer Builds/GnuMakefile/Makefile Builds/MacOSX/AvCaster.xcodeproj/project.pbxproj Builds/MacOSX/Info.plist Builds/VisualStudio2008/AvCaster.vcproj Builds/VisualStudio2008/resources.rc Builds/VisualStudio2015/AvCaster.vcxproj Builds/VisualStudio2015/AvCaster.vcxproj.filters Builds/VisualStudio2015/resources.rc Source/AvCaster.cpp Source/AvCasterConfig.h Source/Config.cpp Source/Config.h Source/Trace/TraceAvCaster.h
 
 $(if $(filter-out x86_64 , $(shell uname -m)) , -malign-double , -fPIC) (after upgrade)
@@ -448,6 +485,4 @@ sudo apt-get install build-essential libfreetype6-dev libx11-dev libxcursor-dev 
 sed s/trusty/wily/g /etc/apt/sources.list > sources.list
 sudo mv sources.list /etc/apt/sources.list
 sudo apt-get install libgstreamer-plugins-base1.0-dev
-
-
 
