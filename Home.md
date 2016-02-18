@@ -9,7 +9,7 @@ please use the [github issue tracker][tracker] for bug reports and join the [git
 an experimental chat feature is mostly implemented and should be usable for the next version - also i would like to welcome sonulohani to the project who has offered to help out with some new design
 
 ####2015-12-02
-package repositories are now hosted on the openSUSE Build Service for the following distros:
+package repositories are now hosted on the [OpenSUSE Build Service][obs] for the following distros:
   * Debian 8 , Ubuntu 15.10
   * SUSE 12 , Suse Tumbleweed
   * CentOS 7 , Fedora 23 , RedHat 7
@@ -51,3 +51,4 @@ this project's initial prototype was implemented as a GUI frontend to a ffmpeg/a
 [tracker]:    https://github.com/bill-auger/av-caster/issues
 [gitter-img]: https://badges.gitter.im/Join%20Chat.svg
 [gitter]:     https://gitter.im/bill-auger/av-caster
+[obs]:        http://software.opensuse.org/download/package?project=home:bill-auger&package=av-caster
