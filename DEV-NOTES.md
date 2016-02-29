@@ -165,42 +165,97 @@ disable runtime features via cli args (issue #34)
             and added AvCaster::DeactivateControl()
 
 
+connect ConfigChat GUI to store
+
+ * re-implemented multiple chat sessions
+ * renamed AvCaster::SetConfig() to AvCaster::SetValue()
+ * renamed AvCaster::GetConfigStore() to AvCaster::GetVolatileStore()
+ * added AvCaster::GetSelectedNetworkStore(), AvCaster::GetNetworkStore()
+ * added AvCaster::DeleteServer()
+ * added AvCaster::GetNetworkNames()
+ * reimplementedd AvCaster::SetPreset() functionality in Presets->createOrUpdatePreset()
+ * removed AvCaster::RejectPresetChange()
+ * renamed AvCaster::HandleCliParamsTerminating() to AvCaster::HandleCliParams()
+ * added AvCaster::InitFail()
+ * added AvCaster::PumpIrcClient()
+ * renamed AvCasterStore->verifyConfig()       to AvCasterStore->verifyStoredConfig()
+ * renamed AvCasterStore->getOrCreateServers() to AvCasterStore->getOrCreateNetworks()
+           AvCasterStore->verifyServers()      to AvCasterStore->verifyNetworks()
+           AvCasterStore->verifyServer()       to AvCasterStore->verifyNetwork()
+           AvCasterStore->storeServer()        to AvCasterStore->storeNetwork()
+ * removed AvCasterStore->getKeyNode()
+ * split AvCasterStore->isControlKey() into AvCasterStore->isMediaKey(), AvCasterStore->isReconfigureKey()
+ * renamed AvCasterStore->setConfig() to AvCasterStore->setValue()
+ * added AvCasterStore->setRootValue(), AvCasterStore->setVolatileValue()
+ * renamed Chat->serversStore to Chat->networksStore
+ * implemented ChatList->valueTreePropertyChanged()
+ * renamed ChatList->sortedChildIdx() to ChatList->sortedChatterIdx()
+ * renamed ChatList->networkStore to ChatList->chattersStore
+ * added ChatList->chatListItems ;
+ * renamed ChatListItem->banButton to ChatListItem->kickButton and disabled
+ * renamed Config->validateConfigGui() to Config->validateParams()
+ * renamed Config->configSpacer to Config->dummyConfigPane
+ * renamed Config    ->serverButton to Config    ->newNetworkButton
+           ConfigChat->serverButton to ConfigChat->newNetworkButton
+           Config    ->hostCombo    to Config    ->networkCombo
+           ConfigChat->hostCombo    to ConfigChat->networkCombo
+ * added Config    ->deleteNetworkButton, Config->timestampToggle
+         ConfigChat->deleteNetworkButton, ConfigChat>timestampToggle
+ * renamed ConfigChat->serverLabel to ConfigChat->networkLabel
+ * added Controls->handlePresetsCombo()
+ * removed Presets->saveButton, Presets->handleSaveButton()
+           (presets save implicitly on Config or Preset unload)
+ * renamed Presets->handlePresetCombo() to Presets->handlePresetsCombo()
+ * added Presets->handleConfigButton()
+ * renamed Presets->newButton to Presets->newPresetButton
+ * renamed Presets->deleteButton to Presets->deletePresetButton
+ * renamed IrcNetworkInfo::host to IrcNetworkInfo::network
+ * added IrcNetworkInfo::network_id, IrcNetworkInfo::pass, IrcNetworkInfo::channel,
+         IrcNetworkInfo::greeting, IrcNetworkInfo::nicks
+ * added IrcClient->configure
+ * removed IrcClient->IsValidServerInfo
+ * added IrcClient->GetNetworkInfo(), IrcClient->SetRetries(), IrcClient->GetRetries(),
+         IrcClient->UpdateNicks()
+ * renamed IrcClient->createSession() to IrcClient->createSessions()
+ * added IrcClient->destroySessions()
+ * removed IrcClient->callbacks
+ * renamed IrcClient->servers      to IrcClient->networks
+           IrcClient->serversStore to IrcClient->networksStore
+ * added PresetSeed->chatNetworkIdx
+ * added Trace::TraceGuiVb),  Trace::TraceMediaVb), Trace::TraceConfigVb), 
+         Trace::TraceChatVb(), Trace::TraceTreeChanged()
+
+
+
 can you hear me speaking ?
 öäå ø æ
+
 
 ###CURRENT:
 
 
 ###TODO:
-IrcClient:
-eliminate IrcSServerInfo ???
-eliminate host , port , nick globals
-eliminate RUN_NETWORK_AS_PROC ???
-eliminate IRCCLIENT_HAS_MULTIPLE_SESSIONS ??? (perhaps as feature mutually exclusive with RUN_NETWORK_AS_PROC)
+
+Packaging:
 <freenode:#opensuse-buildservice:darix> osc linkpac openSUSE:Factory/libircclient <yourproject>
-AvCaster:
-GetIs*Enabled() functions and possibly Is*Enabled vars are probably not needed - perhaps their semantic could be to set *_ACTIVE_ID storeage false and disable the control buttons
 Gstreamer:
-ensure heed the semantics of is_enabled/AvCaster::Is*Enabled() and is_active/AvCaster::Is*Active()
-eliminate DETACH_PREVIEW_BIN_INSTEAD_OF_RECREATE
-eliminate DETACH_OUTPUT_BIN_INSTEAD_OF_RECREATE
-eliminate RESIZE_PREVIEW_BIN_INSTEAD_OF_RECREATE
-eliminate DETACH_PREVIEW_BIN_INSTEAD_OF_RECREATE
-eliminate DETACH_OUTPUT_BIN_INSTEAD_OF_RECREATE
 eliminate NATIVE_CAMERA_RESOLUTION_ONLY
-eliminate SHOW_DISABLED_PREVIEW_TINY
 AvCasterStore:
-eliminate INJECT_DEFAULT_CAMERA_DEVICE_INFO ??
 eliminate FIX_OUTPUT_RESOLUTION_TO_LARGEST_INPUT
 
 
-more:
+more TODO:
+IrcClient:
 bitlbee login fails if another client already logged in
-if IrcClient is not to be run in own thread remove Thread superclass RUN_NETWORK_AS_THREAD
-if multiple IrcClient instances then remove this->servers
 how to detect other mods in lctv chat
-re-configure media pipeline at runtime per control toggle buttons
-  -> try make every bin robustly "pluggable" via cliargs=>storage to aid in debugging on various systems
+implemenet chatlist kick button
+AvCaster:
+GetIs*Enabled() functions and possibly Is*Enabled vars are probably not needed - 
+    perhaps their semantic could be to set *_ACTIVE_ID storage false and disable the control buttons
+Gstreamer:
+eliminate AvCaster::GetVolatileStore(), Gstreamer::ReloadConfig(), AvCaster::GetIsPreviewActive()
+    by passing Store->config into Config, Controls, Gstreamer
+implement text
 implement interstitial
 replace testvideos with alpha img or fakesrc
   * verify the runtime dependencies
@@ -216,6 +271,8 @@ replace testvideos with alpha img or fakesrc
 TODO: after JUCE upgrade
   * change listeners of old form SliderListener to new form Slider::Listener
   * add back codeblocks projects
+$(if $(filter-out x86_64 , $(shell uname -m)) , -malign-double , -fPIC) (after upgrade)
+$ CONFIG=Release32 PKG_CONFIG_PATH=/usr/lib/i386-linux-gnu/pkgconfig/ make
 
 
 // useful snippets
@@ -228,9 +285,6 @@ git add Source/ && git add Builds/ && git add AvCaster.jucer && git add .travis.
 git s | grep -v JuceLibraryCode
 git co HEAD JuceLibraryCode && rm JuceLibraryCode/modules/juce_core/native/juce_curl_Network.cpp JuceLibraryCode/modules/juce_core/text/juce_Base64.cpp JuceLibraryCode/modules/juce_core/text/juce_Base64.h JuceLibraryCode/modules/juce_data_structures/values/juce_ValueTreeSynchroniser.cpp JuceLibraryCode/modules/juce_data_structures/values/juce_ValueTreeSynchroniser.h JuceLibraryCode/modules/juce_core/containers/juce_ListenerList.h JuceLibraryCode/modules/juce_core/maths/juce_StatisticsAccumulator.h JuceLibraryCode/modules/juce_core/native/java/AndroidMidi.java JuceLibraryCode/modules/juce_core/native/java/AndroidMidiFallback.java JuceLibraryCode/modules/juce_core/native/juce_mac_ClangBugWorkaround.h
 git add Builds/GnuMakefile/Makefile AvCaster.jucer Builds/GnuMakefile/Makefile Builds/MacOSX/AvCaster.xcodeproj/project.pbxproj Builds/MacOSX/Info.plist Builds/VisualStudio2008/AvCaster.vcproj Builds/VisualStudio2008/resources.rc Builds/VisualStudio2015/AvCaster.vcxproj Builds/VisualStudio2015/AvCaster.vcxproj.filters Builds/VisualStudio2015/resources.rc Source/AvCaster.cpp Source/AvCasterConfig.h Source/Config.cpp Source/Config.h Source/Trace/TraceAvCaster.h
-
-$(if $(filter-out x86_64 , $(shell uname -m)) , -malign-double , -fPIC) (after upgrade)
-$ CONFIG=Release32 PKG_CONFIG_PATH=/usr/lib/i386-linux-gnu/pkgconfig/ make
 
 
 // debootstrap
