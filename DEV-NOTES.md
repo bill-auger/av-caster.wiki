@@ -226,33 +226,90 @@ connect ConfigChat GUI to store
          Trace::TraceChatVb(), Trace::TraceTreeChanged()
 
 
+refactored data store to accomodate single chat network per preset
+
+ * detached NETWORKS_ID storage nodes from root tree split into each of PRESETS_ID storage nodes as NETWORK_ID
+ * volatile NETWORKS_ID node is now permanently attached under VOLATILE_CONFIG_ID node as NETWORK_ID
+ * detached volatile CHATTERS_ID node from NETWORK_ID node
+ * moved CONFIG::DefaultStore() to PresetSeed::DefaultStore()
+ * removed AvCaster::GetVolatileStore(), AvCaster::GetSelectedNetworkStore(),
+           AvCaster::GetNetworkStore(), AvCaster::GetNetworkNames()
+ * removed AvCaster::UpdateIrcHost()
+ * renamed AvCaster::UpdateChatNicks() to AvCaster::UpdateChatters()
+ * removed AvCaster::CliParams
+ * renamed AvCasterStore->verifyStoredConfig() to AvCasterStore->verifyStorage()
+ * removed AvCasterStore->getOrCreatePresets(), AvCasterStore->getOrCreateNetworks()
+ * removed AvCasterStore->getNetworkStore()
+ * removed AvCasterStore::updateIrcHost()
+ * renamed AvCasterStore::updateChatNicks() to AvCasterStore::updateChatters()
+ * removed AvCasterStore->setRootValue(), AvCasterStore->setPresetValue()
+ * removed AvCasterStore->storeNetwork() (handled in AvCasterStore->storePreset())
+ * added AvCasterStore->verifyChildNode(), AvCasterStore->verifyPresetChildNode(),
+         AvCasterStore->verifyNetworkProperty()
+ * added AvCasterStore->hasDuplicatedNodes(), AvCasterStore->nDuplicatedNodes(), 
+         AvCasterStore->removeDuplicatedNodes()
+ * added AvCasterStore->filterRogueKeys(), AvCasterStore->filterRogueNodes()
+ * added AvCasterStore->restoreStaticPresets(), AvCasterStore->restoreTransients(),
+         AvCasterStore->restorePresetTransients
+ * added AvCasterStore->setValueViaGui()
+ * renamed AvCasterStore->networks to AvCasterStore->network
+ * added AvCasterStore->chatters
+ * removed ValueTree::Listener interface from Chat class
+ * removed Chat->initialize(), Chat->createChatList(), Chat->destroyChatList(), Chat->isNetworkNode()
+ * removed Chat->networksStore, Chat->chatLists
+ * renamed Chat->dummyChatList to Chat->chatList
+ * added Chat->setFontSize(), Chat->getFontSize()
+ * added ChatList->initialize()
+ * added Config->initialize()
+ * added Config->configStore, Config->networkStore
+ * removed Config->newNetworkButton, Config->deleteNetworkButton
+ * renamed Config->networkCombo to Config->networkText
+ * removed ConfigChat->comboBoxChanged()
+ * removed ConfigChat->newNetworkButton, ConfigChat->deleteNetworkButton
+ * renamed ConfigChat->networkCombo to ConfigChat->networkText
+ * added Controls->initialize()
+ * added Controls->configStore
+ * removed IrcClient::IrcNetworkInfo struct 
+ * removed IrcClient::GetNetworkInfo(), IrcClient::GetRetries()
+ * renamed IrcClient->createSessions()  to IrcClient->createSession(),
+           IrcClient->destroySessions() to IrcClient->destroySession()
+ * added IrcClient::NetworkStore, IrcClient::Nicks
+ * added IrcClient->session
+ * removed IrcClient::IrcClient::ShouldShowTimestamps, IrcClient::ShouldShowJoinParts
+ * removed IrcClient->networksStore, IrcClient->networks
+ * added PresetSeed::DefaultStore(), PresetSeed::PresetSeeds()
+ * added PresetSeed->setValue()
+ * removed PresetSeed->isOutputActive
+ * renamed PresetSeed->preset to PresetSeed->presetStore
+ * added PresetSeed->networkStore
+ * added PresetSeed->network, PresetSeed->port, PresetSeed->nick, PresetSeed->pass,
+         PresetSeed->channel, PresetSeed->showTimestamps, PresetSeed->showJoinParts,
+         PresetSeed->greeting
+ * removed PresetSeed->chatNetworkIdx
+
+
 
 can you hear me speaking ?
 öäå ø æ
 
 
 ###CURRENT:
-
-
 ###TODO:
 
 Packaging:
 <freenode:#opensuse-buildservice:darix> osc linkpac openSUSE:Factory/libircclient <yourproject>
-Gstreamer:
-eliminate NATIVE_CAMERA_RESOLUTION_ONLY
+AvCaster:
+GetIs*Enabled() functions and possibly Is*Enabled vars are probably not needed - 
+    perhaps their semantic could be to set *_ACTIVE_ID storage false and disable the control buttons
 AvCasterStore:
 eliminate FIX_OUTPUT_RESOLUTION_TO_LARGEST_INPUT
-
-
-more TODO:
 IrcClient:
 bitlbee login fails if another client already logged in
 how to detect other mods in lctv chat
 implemenet chatlist kick button
-AvCaster:
-GetIs*Enabled() functions and possibly Is*Enabled vars are probably not needed - 
-    perhaps their semantic could be to set *_ACTIVE_ID storage false and disable the control buttons
 Gstreamer:
+Gstreamer:
+eliminate NATIVE_CAMERA_RESOLUTION_ONLY
 eliminate AvCaster::GetVolatileStore(), Gstreamer::ReloadConfig(), AvCaster::GetIsPreviewActive()
     by passing Store->config into Config, Controls, Gstreamer
 implement text
