@@ -1,5 +1,5 @@
 
-###DONE:
+### DONE:
 
 add chat feature (issue #30)
 
@@ -287,34 +287,71 @@ refactored data store to accomodate single chat network per preset
          PresetSeed->greeting
  * removed PresetSeed->chatNetworkIdx
 
+convert constants namespaces to classes
+ * removed capsfilter and converter from compositor bin to avoid gst bug (issue #47)
+ * added AvCaster::GstVersionMsg() and Gstreamer::VersionMsg()
+ * refactored constants to avoid static conflicts (namely getSpecialLocation())
+ * organized source directory structure by MVC concerns
+
+implement video source z-layering per control toggles (issue #21)
+ * added static logo image to preview background
+ * enabled image bin as faux source
+ * renamed Gstreamer::ConfigureScreen()  to Gstreamer::ConfigureScreenBin() ,
+           Gstreamer::ConfigureCamera()  to Gstreamer::ConfigureCameraBin() ,
+           Gstreamer::ConfigureText()    to Gstreamer::ConfigureTextBin() ,
+           Gstreamer::ConfigureImage()   to Gstreamer::ConfigureImageBin() ,
+           Gstreamer::ConfigurePreview() to Gstreamer::ConfigurePreviewBin() ,
+           Gstreamer::ConfigureAudio()   to Gstreamer::ConfigureAudioBin() ,
+           Gstreamer::ConfigureOutput()  to Gstreamer::ConfigureOutputBin()
+ * added Gstreamer::ConfigureCompositorBin()
+ * made Gstreamer::CompositorScreenSinkpad , Gstreamer::CompositorCameraSinkpad ,
+        Gstreamer::CompositorTextSinkpad   , Gstreamer::CompositorImageSinkpad  ,
+        Gstreamer::CompositorCapsfilter static
+ * added MainContent::btnTextColor()  MainContent::btnTickColor()
+
+store last viewed config pane per-preset
+ * fixed bug where storePreset was clobbering the next not the prev on preset change
+ * output config pane help texts now update properly on preset change
+ * redeclared CONFIG_VERSION_ID as int to avoid strange drift
+ * added droid project
+ * refactored much of the Config view event handlers
+ * added Config->setHintsText() , Config->outputHintsText
+ * renamed PresetSeed class to Seeds
+ * added Seeds->configPane
+ * renamed CONFIG::MediaKeys()               to CONFIG::MediaToggleKeys()
+ * renamed CONFIG::ReconfigureKeys()         to CONFIG::PresetConfigKeys()  
+ * renamed AvCasterStore->isMediaKey()       to AvCasterStore->isMediaToggleKey()
+ * renamed AvCasterStore->isReconfigureKey() to AvCasterStore->isPresetConfigKey()
+ * renamed AvCasterStore->removeDuplicatedNodes() to AvCasterStore->removeConflictedNodes()
+ * removed Gstreamer::VideosDir , Config->picturesDir
 
 
-can you hear me speaking ?
-öäå ø æ
 
 
-###CURRENT:
-###TODO:
-
+### CURRENT:
+### TODO:
 Packaging:
-<freenode:#opensuse-buildservice:darix> osc linkpac openSUSE:Factory/libircclient <yourproject>
+  * <freenode:#opensuse-buildservice:darix> osc linkpac openSUSE:Factory/libircclient <yourproject>
+Jucer:
+  * change listeners of old form SliderListener to new form Slider::Listener
 AvCaster:
-GetIs*Enabled() functions and possibly Is*Enabled vars are probably not needed - 
-    perhaps their semantic could be to set *_ACTIVE_ID storage false and disable the control buttons
+  * GetIs*Enabled() functions and possibly Is*Enabled vars are probably not needed - 
+        perhaps their semantic could be to set *_ACTIVE_ID storage false and disable the control buttons
 AvCasterStore:
-eliminate FIX_OUTPUT_RESOLUTION_TO_LARGEST_INPUT
+  * eliminate FIX_OUTPUT_RESOLUTION_TO_LARGEST_INPUT
+  * consider the ApplicationProperties class
+  * it may possible to use verify*/sanitize* to eliminate Seeds class
 IrcClient:
-bitlbee login fails if another client already logged in
-how to detect other mods in lctv chat
-implemenet chatlist kick button
+  * bitlbee login fails if another client already logged in
+  * how to detect other mods in lctv chat
+  * implemenet chatlist kick button
 Gstreamer:
-Gstreamer:
-eliminate NATIVE_CAMERA_RESOLUTION_ONLY
-eliminate AvCaster::GetVolatileStore(), Gstreamer::ReloadConfig(), AvCaster::GetIsPreviewActive()
-    by passing Store->config into Config, Controls, Gstreamer
-implement text
-implement interstitial
-replace testvideos with alpha img or fakesrc
+  * eliminate NATIVE_CAMERA_RESOLUTION_ONLY
+  * eliminate AvCaster::GetVolatileStore(), Gstreamer::ReloadConfig(), AvCaster::GetIsPreviewActive()
+        by passing Store->config into Config, Controls, Gstreamer
+  * implement text         (partially implemented but disabled)
+  * implement interstitial (currently implemented as fauxsrc)
+  * replace testvideos with alpha img or fakesrc
   * verify the runtime dependencies
   * connect remaining config GUI controls
   * sanity checks/validations
@@ -324,24 +361,39 @@ replace testvideos with alpha img or fakesrc
   * GUI tooltips
   * translations
   * scale inputs to fill compositor output
+  * consider URL::isWellFormed()
+misc:
+  -Wunused-function -Wunused-variable
+  MessageManagerLock mml (this); if (mml.lockWasGained())
+static deps:
+APP
+GST    -> APP
+IRC    -> APPNAME
+GUI    -> FILES , GST , IRC , APPNAME
+CONFIG -> IRC , APPNAME
+bugs:
+  "audio" button does not turn green
+  "preview" button gets enabled and turns green via stream select even if --no-preview
+  "record" button does not change to "stream" via stream select 
 
-TODO: after JUCE upgrade
-  * change listeners of old form SliderListener to new form Slider::Listener
-  * add back codeblocks projects
-$(if $(filter-out x86_64 , $(shell uname -m)) , -malign-double , -fPIC) (after upgrade)
+
+
+// probably wont need this
 $ CONFIG=Release32 PKG_CONFIG_PATH=/usr/lib/i386-linux-gnu/pkgconfig/ make
 
 
 // useful snippets
 GstElement* GetElement(GstBin* a_bin , String element_id)
 {
- return gst_bin_get_by_name(a_bin , CHARSTAR(element_id)) ;
+  return gst_bin_get_by_name(a_bin , CHARSTAR(element_id)) ;
 }
 
 git add Source/ && git add Builds/ && git add AvCaster.jucer && git add .travis.yml
 git s | grep -v JuceLibraryCode
 git co HEAD JuceLibraryCode && rm JuceLibraryCode/modules/juce_core/native/juce_curl_Network.cpp JuceLibraryCode/modules/juce_core/text/juce_Base64.cpp JuceLibraryCode/modules/juce_core/text/juce_Base64.h JuceLibraryCode/modules/juce_data_structures/values/juce_ValueTreeSynchroniser.cpp JuceLibraryCode/modules/juce_data_structures/values/juce_ValueTreeSynchroniser.h JuceLibraryCode/modules/juce_core/containers/juce_ListenerList.h JuceLibraryCode/modules/juce_core/maths/juce_StatisticsAccumulator.h JuceLibraryCode/modules/juce_core/native/java/AndroidMidi.java JuceLibraryCode/modules/juce_core/native/java/AndroidMidiFallback.java JuceLibraryCode/modules/juce_core/native/juce_mac_ClangBugWorkaround.h
 git add Builds/GnuMakefile/Makefile AvCaster.jucer Builds/GnuMakefile/Makefile Builds/MacOSX/AvCaster.xcodeproj/project.pbxproj Builds/MacOSX/Info.plist Builds/VisualStudio2008/AvCaster.vcproj Builds/VisualStudio2008/resources.rc Builds/VisualStudio2015/AvCaster.vcxproj Builds/VisualStudio2015/AvCaster.vcxproj.filters Builds/VisualStudio2015/resources.rc Source/AvCaster.cpp Source/AvCasterConfig.h Source/Config.cpp Source/Config.h Source/Trace/TraceAvCaster.h
+
+öäå ø æ
 
 
 // debootstrap
@@ -367,16 +419,16 @@ schroot -c stable-i386
 * fdb42db 2015-10-15 | Update README.md [bill auger]
 
 
-###some usefulk links
+### some usefulk links
 https://packages.qa.debian.org/g/gstreamermm-1.0.html
 http://gstreamer.freedesktop.org/data/doc/gstreamer/head/gst-plugins-base-libs/html/gst-plugins-base-libs-gstvideooverlay.html
 
 
-###WARNINGS:
+### WARNINGS:
 v4l2bufferpool libv4l2 converter detected, disabling CREATE_BUFS
 
 
-###NOTES:
+### NOTES:
 currently locked at 3.1.1 because of scaled resolutions bug
 
 screen+camera+audio->comp+tees->fake fake->enc->mux->output
@@ -502,7 +554,7 @@ libgstopencv.so
 libgstopenal.so
 ```
 
-####detect camera resolutions
+#### detect camera resolutions
 ```
 $ v4l2-ctl -d /dev/video0 --list-formats-ext
 ioctl: VIDIOC_ENUM_FMT
@@ -570,7 +622,7 @@ while (ioctl(fd, VIDIOC_ENUM_FMT, &fmt) >= 0)
 
 
 
-gst uninstalled -->
+### gst uninstalled -->
 sudo apt-get install pkg-config bison flex libglib2.0-dev liborc-0.4-dev autotools gtk-doc-tools
 wget http://cgit.freedesktop.org/gstreamer/gstreamer/plain/scripts/create-uninstalled-setup.sh
 ./create-uninstalled-setup.sh
